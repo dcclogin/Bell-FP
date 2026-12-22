@@ -6,11 +6,10 @@ This is the code that comes with the paper on arXiv: the Haskell package that it
 
 | Path | What it is |
 |---|---|
-| `bell-fp.cabal` | The package: a library, two programs and a test suite. |
+| `bell-fp.cabal` | The package: a library, a program and a test suite. |
 | `src/CHSH/` | The library. `Experiment` (the two layers, a trial, a run and its table), `NoSignaling` (both verdicts of a run, read off its table) and `Util` are the framework; the other modules are the models of the paper. |
 | `app/Main.hs` | Runs every model once, and prints the table and both verdicts of each run. |
 | `test/Spec.hs` | The test suite (HUnit). |
-| `demo/` | The sampler code of an earlier version (`Old.hs`), which the test suite and the program `bell-fp-compare` run against this package's, run for run. |
 | `paper/general/gen/` | The program that writes the paper's data. It stops, writing nothing, if a claim of the text about the runs does not hold. |
 | `interactive/bell-test-bench.html` | The Bell Test Bench, the interactive page of the paper, as one file: open it in a browser. It is a port of the library to JavaScript, and gives every run of the paper the table that the library gives it, count for count. Its fonts come from Google Fonts; offline, the browser's own fonts stand in. |
 

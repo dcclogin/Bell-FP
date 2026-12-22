@@ -13,8 +13,8 @@ import CHSH.NoSignaling
 import CHSH.Clocked (runTrialClockLoose, runTrialClockTight)
 import CHSH.Identity (liftIdentity)
 import CHSH.BellTable (runTrialBellHiddenState)
-import CHSH.LHV (Sampler, altExtrema, biasPlus2Blocks, biasPlus2Loophole, biasedPlus2IO,
-                 fresh, minus2, plus2, runTrialLHV, uniformAll, uniformBlocks, uniformIO)
+import CHSH.LHV (Sampler, biasPlus2Blocks, biasPlus2Loophole, fresh, minus2, plus2,
+                 runTrialLHV, uniformAll, uniformBlocks, uniformIO)
 import CHSH.PR (PR(..), prConstraint, runTrialPR, suchThat)
 import CHSH.PRState (runTrialPRHiddenState)
 import CHSH.Quantum ((><), Quantum(..), add, coin, collapse, correlation, entangled, maximallyEntangled,
@@ -23,7 +23,6 @@ import CHSH.Quantum ((><), Quantum(..), add, coin, collapse, correlation, entang
 import CHSH.Shared (runTrialState)
 import CHSH.Staging (runTrialCollapsing, runTrialReadOnlyBell, runTrialReadOnlyPR)
 import CHSH.Superdet (cheatLam, cheatNS, legalAllPlus, peek, reportSuperdet)
-import Old
 
 ------------------------------------------------------------
 -- One run, one table: every CHSH value and every no-signaling
@@ -71,14 +70,6 @@ sameRun what r r' = do
   assertBool (what ++ ": the tables differ") (table r == table r')
   assertEqual (what ++ ": CHSH") (chshValue r) (chshValue r')
   assertEqual (what ++ ": violated conditions") (signaling r) (signaling r')
-
--- the same model, run through the samplers of module Old, which take
--- the step as an argument (Int -> e Lambda), and through this package's
-oldLHV :: Monad e => Scheduler e -> OldSampler e -> e Report
-oldLHV sched samp = report n (oldTrial sched (oldRunTrialLHV samp))
-
-newLHV :: Monad e => Scheduler e -> Sampler e -> e Report
-newLHV sched samp = chshReport n sched (runTrialLHV samp)
 
 ------------------------------------------------------------
 
@@ -301,46 +292,6 @@ tests = TestList
       near "CHSH" 1e-9 4 (chshValue r)
       assertEqual "violated conditions" ["Alice at A1", "Bob at B1"] (signaling r)
 
-  , TestLabel "a sampler written as a function of the step, Int -> e Lambda, gives the same table as the Exp e Lambda one" $ TestCase $ do
-      let fixedLHV :: String -> OldSampler Identity -> Sampler Identity -> Assertion
-          fixedLHV what o s = sameRun what (runIdentity (oldLHV fixedSchedule o))
-                                           (runIdentity (newLHV fixedSchedule s))
-      fixedLHV "plus2" oldPlus2 plus2
-      fixedLHV "minus2" oldMinus2 minus2
-      fixedLHV "uniformAll" oldUniformAll uniformAll
-      fixedLHV "altExtrema" oldAltExtrema altExtrema
-      fixedLHV "biasPlus2Loophole 7 8" (oldBiasPlus2Loophole 7 8) (biasPlus2Loophole 7 8)
-      fixedLHV "biasPlus2Blocks 7 8" (oldBiasPlus2Blocks 7 8) (biasPlus2Blocks 7 8)
-      u  <- seeded 1 (oldLHV randomScheduleIO oldUniformAll)
-      u' <- seeded 1 (newLHV randomScheduleIO uniformAll)
-      sameRun "uniformAll, random schedule" u u'
-      b  <- seeded 12 (oldLHV fixedSchedule (oldBiasedPlus2IO 0.75))
-      b' <- seeded 12 (newLHV fixedSchedule (biasedPlus2IO 0.75))
-      sameRun "biasedPlus2IO 0.75" b b'
-      let fixedPR what o s =
-            sameRun what (runIdentity (report n (oldTrial fixedSchedule (oldRunTrialPRHiddenState o))))
-                         (fixedRun (runTrialPRHiddenState s))
-      fixedPR "PR hidden state, uniformAll" oldUniformAll uniformAll
-      fixedPR "PR hidden state, plus2" oldPlus2 plus2
-      h  <- seeded 11 (report n (oldTrial randomScheduleIO (oldRunTrialPRHiddenState oldUniformAll)))
-      h' <- seeded 11 (chshReport n randomScheduleIO (runTrialPRHiddenState uniformAll))
-      sameRun "PR hidden state, uniformAll, random schedule" h h'
-
-  , TestLabel "superdeterminism through the common trial gives the same table as a trial of its own that runs the boxes without a membrane" $
-    TestCase $ do
-      sameRun "cheatLam, fixed schedule"
-        (runIdentity (report n (oldTrialSuperdet fixedSchedule oldCheatLam)))
-        (runIdentity (reportSuperdet n fixedSchedule cheatLam))
-      sameRun "legalAllPlus, fixed schedule"
-        (runIdentity (report n (oldTrialSuperdet fixedSchedule oldLegalAllPlus)))
-        (runIdentity (reportSuperdet n fixedSchedule legalAllPlus))
-      c  <- seeded 4 (report n (oldTrialSuperdet randomScheduleIO oldCheatLam))
-      c' <- seeded 4 (reportSuperdet n randomScheduleIO cheatLam)
-      sameRun "cheatLam, random schedule" c c'
-      d  <- seeded 10 (report n (oldTrialSuperdet randomScheduleIO oldCheatNS))
-      d' <- seeded 10 (reportSuperdet n randomScheduleIO cheatNS)
-      sameRun "cheatNS, random schedule" d d'
-
   , TestLabel "a legal sampler is a bad one that ignores the settings" $ TestCase $ do
       let check :: String -> Sampler Identity -> Assertion
           check what samp =
@@ -352,15 +303,6 @@ tests = TestList
       r  <- seeded 1 (reportSuperdet n randomScheduleIO (const uniformAll))
       r' <- seeded 1 (chshReport n randomScheduleIO (runTrialLHV uniformAll))
       sameRun "uniformAll, random schedule" r r'
-
-  , TestLabel "a membrane that re-runs the schedule and hands the settings to the bad sampler is the LHV membrane of a sampler that peeks" $
-    TestCase $ do
-      sameRun "fixed schedule"
-        (fixedRun (oldRunTrialSuperdet fixedSchedule oldCheatLam))
-        (fixedRun (runTrialLHV (peek fixedSchedule cheatLam)))
-      o  <- seeded 4 (chshReport n randomScheduleIO (oldRunTrialSuperdet randomScheduleIO oldCheatLam))
-      o' <- seeded 4 (chshReport n randomScheduleIO (runTrialLHV (peek randomScheduleIO cheatLam)))
-      sameRun "random schedule" o o'
 
   , TestLabel "through the shared step, a sampler of the legal type sees the settings" $
     TestCase $ do

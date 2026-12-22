@@ -63,31 +63,12 @@ executable bell-fp
       base >=4.14 && <5
     , bell-fp
 
--- the earlier sampler and trial code (demo/Old.hs) against this library's
-executable bell-fp-compare
-  import: shared
-  main-is: Compare.hs
-  other-modules:
-      Old
-  hs-source-dirs:
-      demo
-  default-extensions:
-      RankNTypes
-  build-depends:
-      base >=4.14 && <5
-    , mtl
-    , random
-    , bell-fp
-
 test-suite bell-fp-test
   import: shared
   type: exitcode-stdio-1.0
   main-is: Spec.hs
-  other-modules:
-      Old
   hs-source-dirs:
       test
-      demo
   default-extensions:
       RankNTypes
   build-depends:

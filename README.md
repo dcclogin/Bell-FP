@@ -8,8 +8,7 @@ The two-party Bell (CHSH) experiment as a small Haskell program: the boxes compu
 
 ```
 cabal run bell-fp                    # every model once: its table, CHSH value and no-signaling verdict
-cabal run bell-fp-compare            # the sampler and trial code against the earlier code in demo/Old.hs
-cabal test                           # 28 test cases
+cabal test                           # 25 test cases
 
 cd paper && make                     # general/paper-submission.pdf
 cd paper && make jfp                 # the JFP version, with and without line numbers
@@ -28,7 +27,6 @@ The package needs GHC 9.4 with cabal. The paper also needs Python 3 and tectonic
 ├── bell-fp.cabal                 the Haskell package
 ├── src/CHSH/                     the models, the experiment in two layers, the no-signaling check
 ├── app/Main.hs                   runs every model once
-├── demo/                         the earlier sampler and trial code, for the comparison
 ├── test/Spec.hs                  the test suite
 ├── paper/
 │   ├── Makefile                  builds both versions and the arXiv package

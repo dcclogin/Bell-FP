@@ -175,7 +175,13 @@
 \newcommand{\tB}[1]{\texttt{B#1}}
 \newcommand{\xp}{x = {+}}
 \newcommand{\yp}{y = {+}}
-\newcommand{\pausehere}{\begin{center}\small\textcolor{TextGray}{\ding{167}\quad\ding{167}}\end{center}}
+% a pause, where the text invites the reader to work something out: two
+% ornaments on a line of their own, three quarters of a line of space above
+% and below, and no page break next to them
+\newcommand{\pausehere}{\par\nobreak
+  \vspace{0.75\baselineskip}\nobreak
+  \centerline{\decofourleft\quad\decofourright}\nobreak
+  \vspace{0.75\baselineskip}}
 \newcommand{\kw}[1]{\textcolor{HsKeyword}{\textbf{#1}}}
 % a type and a function in the colours of the listings, for table cells
 % (\lstinline does not work in a tabular here)

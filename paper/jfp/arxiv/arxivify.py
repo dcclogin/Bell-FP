@@ -63,7 +63,7 @@ TEXT = {"abstract.tex": GENERAL, "body-jfp.tex": JFP, "appendix-jfp.tex": JFP,
 OTHER = {"jfp-epi.cls": JFP, "references.bib": GENERAL}
 # the Haskell package and the program that writes generated/, for anc/, and
 # the interactive page that the paper names (one file; make -C interactive)
-CODE = ["bell-fp.cabal", "src", "app", "test", "demo", "paper/general/gen",
+CODE = ["bell-fp.cabal", "src", "app", "test", "paper/general/gen",
         "interactive/bell-test-bench.html"]
 # the code as one zip in anc/, and the folder that it unzips into
 CODE_ZIP = "bell-fp-code.zip"
