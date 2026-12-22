@@ -54,6 +54,8 @@ make sources      # rewrite general/src-ascii/ only
 - Edit the text in `general/` only: `abstract.tex`, `body.tex`, `appendix.tex` and the preambles. Both versions read them.
 - Do not edit the files marked "(written)" above: the next build overwrites them. `body-jfp.tex` and `appendix-jfp.tex` come from `body.tex` and `appendix.tex`.
 - A new section heading must also go into `HEADINGS` in `jfp/jfpify.py`, with its sentence-case form; `jfpify.py` stops on a heading it does not know.
+- A figure stays in the section or subsection that holds its source: it appears after that heading and before the next one. Put its source after the paragraph that first refers to it. A `\suppressfloats[t]` just before the source keeps a figure off the top of the page that cites it: Figure 7 sits at the foot of that page, or else at the head of the next.
+- The two versions break their pages in different places. After a change to the text, check both for pages that end far too short; an adjustment of one page in one version, such as `\enlargethispage`, goes into `\ingeneral{...}` or `\injfp{...}`.
 - The JFP main file names the shared files through `\shareddir`, which it sets to `../general/`. `preamble-macros.tex` names the files it reads (`src-ascii/`, `generated/`) the same way, and the general version leaves `\shareddir` empty. For arXiv, `arxivify.py` writes the paper into one `main.tex`: the parts, every listing (a `lstlisting` with the lines it quotes), the data and the bibliography. It stops unless that file typesets as the sources do, byte for byte. If you change `\code` or `\tablerows` in `preamble-macros.tex`, change `arxivify.py` with them; it stops when they no longer match what it expects.
 
 ## Submitting to JFP

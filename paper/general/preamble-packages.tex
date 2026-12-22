@@ -11,10 +11,20 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,positioning,fit}
 \usepackage{enumitem}
-% floats stay in their sections. The class jfp-epi forbids redefining
-% \section, so the JFP version (which defines \jfpversion) loads placeins
-% without that option, and jfpify.py puts a \FloatBarrier before each section.
-\ifdefined\jfpversion\usepackage{placeins}\else\usepackage[section]{placeins}\fi
+% Floats stay in their sections and subsections: a figure appears after the
+% heading of the subsection that holds its source and before the next
+% heading, never at the foot of the page where the next subsection starts
+% nor at the head of the page where its own one starts. The class jfp-epi
+% forbids redefining \section, so the JFP version (which defines
+% \jfpversion) loads placeins without its option, and jfpify.py puts a
+% \FloatBarrier before each section and subsection. Here placeins[section]
+% gives \section its barrier, and \subsection gets the same one.
+\ifdefined\jfpversion\usepackage{placeins}\else\usepackage[section]{placeins}
+  \makeatletter
+  \AtBeginDocument{\expandafter\renewcommand\expandafter\subsection
+    \expandafter{\expandafter\@fb@secFB\subsection}}
+  \makeatother
+\fi
 \setlength{\emergencystretch}{1.5em}
 % room for the large figures at the top of a page
 \renewcommand{\topfraction}{0.85}

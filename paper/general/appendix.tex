@@ -5,7 +5,13 @@ This appendix introduces the quantum mechanics that Section~\ref{sec:quantum} us
 %% ---------------------------------------------------------------------
 \subsection{One Qubit}\label{app:qubit}
 
-\begin{figure}[t]
+A bit is $0$ or $1$. A \emph{qubit} has a \emph{state}: a vector of two real numbers, its \emph{amplitudes}, whose squares add up to $1$,
+\[
+  |\psi\rangle = \alpha|0\rangle + \beta|1\rangle = [\alpha, \beta], \qquad \alpha^2 + \beta^2 = 1,
+\]
+where $|0\rangle = [1, 0]$ and $|1\rangle = [0, 1]$ are its two \emph{basis states}. The bracket $|\cdot\rangle$, a \emph{ket}, just marks a vector; the notation is Dirac's. A state is thus a unit vector in the plane (Figure~\ref{fig:qubit}a). Flipping the sign of the whole vector changes nothing: $-|\psi\rangle$ is the same state as $|\psi\rangle$, because every probability below is the square of an amplitude. Flipping the sign of one amplitude does change the state, as $|{+}\rangle$ and $|{-}\rangle$ below show. So a state is a line through the origin, which we call a \emph{direction}.
+
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.42\linewidth}
 \centering
@@ -58,12 +64,6 @@ This appendix introduces the quantum mechanics that Section~\ref{sec:quantum} us
 \caption{A qubit with real amplitudes, drawn in the plane.}
 \label{fig:qubit}
 \end{figure}
-
-A bit is $0$ or $1$. A \emph{qubit} has a \emph{state}: a vector of two real numbers, its \emph{amplitudes}, whose squares add up to $1$,
-\[
-  |\psi\rangle = \alpha|0\rangle + \beta|1\rangle = [\alpha, \beta], \qquad \alpha^2 + \beta^2 = 1,
-\]
-where $|0\rangle = [1, 0]$ and $|1\rangle = [0, 1]$ are its two \emph{basis states}. The bracket $|\cdot\rangle$, a \emph{ket}, just marks a vector; the notation is Dirac's. A state is thus a unit vector in the plane (Figure~\ref{fig:qubit}a). Flipping the sign of the whole vector changes nothing: $-|\psi\rangle$ is the same state as $|\psi\rangle$, because every probability below is the square of an amplitude. Flipping the sign of one amplitude does change the state, as $|{+}\rangle$ and $|{-}\rangle$ below show. So a state is a line through the origin, which we call a \emph{direction}.
 
 \emph{Measuring} a qubit gives one of two outcomes, at random. Measured in its basis, a qubit in the state $|\psi\rangle$ gives $0$ with probability $\alpha^2$ and $1$ with probability $\beta^2$, and afterwards it is in the basis state that was found: measuring it again in the same way gives the same outcome. The state fixes only the probabilities. A state with both amplitudes nonzero is a \emph{superposition} of $|0\rangle$ and $|1\rangle$. For example, each of
 \[

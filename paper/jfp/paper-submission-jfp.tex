@@ -52,6 +52,10 @@
 \usepackage{adjustbox}
 % more room to stretch the lines of the narrower page
 \setlength{\emergencystretch}{3em}
+% a page that falls short ends short, as in paper-submission.tex: the class
+% sets \flushbottom, which spreads the missing height of a short page over
+% the space around its headings, displays and listings
+\raggedbottom
 % and inline code that may break at its spaces
 \renewcommand{\hs}{\lstinline[style=hask,basicstyle=\ttfamily,frame=none,breaklines=true,breakatwhitespace=true]}
 

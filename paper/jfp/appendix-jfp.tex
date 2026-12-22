@@ -5,9 +5,16 @@
 This appendix introduces the quantum mechanics that Section~\ref{sec:quantum} uses, assuming none: one qubit and its measurements (Sections~\ref{app:qubit} and~\ref{app:measure}), two qubits and entanglement (Section~\ref{app:pair}), and the correlations that the CHSH value combines (Section~\ref{app:chsh}). It needs only vectors and matrices, and it keeps to real numbers, which suffice for every state and measurement in this paper.\footnote{In general, amplitudes are complex numbers, an observable is a Hermitian matrix, and a probability is the squared absolute value of an amplitude. With real numbers these become what we use here: real amplitudes, symmetric matrices and squares.} Figure~\ref{fig:dictionary}, at the end, lists each notion with its name in the code. A textbook such as \citet{NielsenChuang2010} goes much further.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{One qubit}\label{app:qubit}
 
-\begin{figure}[t]
+A bit is $0$ or $1$. A \emph{qubit} has a \emph{state}: a vector of two real numbers, its \emph{amplitudes}, whose squares add up to $1$,
+\[
+  |\psi\rangle = \alpha|0\rangle + \beta|1\rangle = [\alpha, \beta], \qquad \alpha^2 + \beta^2 = 1,
+\]
+where $|0\rangle = [1, 0]$ and $|1\rangle = [0, 1]$ are its two \emph{basis states}. The bracket $|\cdot\rangle$, a \emph{ket}, just marks a vector; the notation is Dirac's. A state is thus a unit vector in the plane (Figure~\ref{fig:qubit}a). Flipping the sign of the whole vector changes nothing: $-|\psi\rangle$ is the same state as $|\psi\rangle$, because every probability below is the square of an amplitude. Flipping the sign of one amplitude does change the state, as $|{+}\rangle$ and $|{-}\rangle$ below show. So a state is a line through the origin, which we call a \emph{direction}.
+
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.42\linewidth}
 \centering
@@ -61,12 +68,6 @@ This appendix introduces the quantum mechanics that Section~\ref{sec:quantum} us
 \label{fig:qubit}
 \end{figure}
 
-A bit is $0$ or $1$. A \emph{qubit} has a \emph{state}: a vector of two real numbers, its \emph{amplitudes}, whose squares add up to $1$,
-\[
-  |\psi\rangle = \alpha|0\rangle + \beta|1\rangle = [\alpha, \beta], \qquad \alpha^2 + \beta^2 = 1,
-\]
-where $|0\rangle = [1, 0]$ and $|1\rangle = [0, 1]$ are its two \emph{basis states}. The bracket $|\cdot\rangle$, a \emph{ket}, just marks a vector; the notation is Dirac's. A state is thus a unit vector in the plane (Figure~\ref{fig:qubit}a). Flipping the sign of the whole vector changes nothing: $-|\psi\rangle$ is the same state as $|\psi\rangle$, because every probability below is the square of an amplitude. Flipping the sign of one amplitude does change the state, as $|{+}\rangle$ and $|{-}\rangle$ below show. So a state is a line through the origin, which we call a \emph{direction}.
-
 \emph{Measuring} a qubit gives one of two outcomes, at random. Measured in its basis, a qubit in the state $|\psi\rangle$ gives $0$ with probability $\alpha^2$ and $1$ with probability $\beta^2$, and afterwards it is in the basis state that was found: measuring it again in the same way gives the same outcome. The state fixes only the probabilities. A state with both amplitudes nonzero is a \emph{superposition} of $|0\rangle$ and $|1\rangle$. For example, each of
 \[
   |{+}\rangle = \frac{|0\rangle + |1\rangle}{\sqrt2}, \qquad |{-}\rangle = \frac{|0\rangle - |1\rangle}{\sqrt2}
@@ -76,6 +77,7 @@ gives $0$ and $1$ with probability $1/2$. They are nevertheless different states
 Two vectors have an \emph{inner product}, $\langle u|v\rangle = u_0 v_0 + u_1 v_1$, written \hs!u <| v! in the code. The length of $|v\rangle$ is $\sqrt{\langle v|v\rangle}$, two vectors are perpendicular when their inner product is $0$, and the amplitude $\alpha$ of $|\psi\rangle$ is $\langle 0|\psi\rangle$, its component along $|0\rangle$.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Measurements: Observables and projectors}\label{app:measure}
 
 Measuring in the basis $|0\rangle$, $|1\rangle$ is one measurement among many. Any two perpendicular unit vectors $|v_+\rangle$ and $|v_-\rangle$ define one, with the outcomes $+1$ and $-1$, by the same rule. Write the state in terms of them, $|\psi\rangle = c_+|v_+\rangle + c_-|v_-\rangle$: the outcome is $+1$ with probability $c_+^2$ and $-1$ with probability $c_-^2$, and afterwards the qubit is in $|v_+\rangle$ or $|v_-\rangle$ accordingly. Figure~\ref{fig:qubit}a shows two such pairs, $|0\rangle$, $|1\rangle$ and $|{+}\rangle$, $|{-}\rangle$.
@@ -106,6 +108,7 @@ where $c$ is $c_+$ or $c_-$. Here $\langle\psi|P|\psi\rangle$ is the inner produ
 \paragraph{Averages.} The average outcome, $(+1)\langle\psi|P_+|\psi\rangle + (-1)\langle\psi|P_-|\psi\rangle$, is $\langle\psi|O|\psi\rangle$, since $P_+ - P_- = O$. For $|0\rangle$ it is $1$ with $Z$, and $0$ with $X$.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Two qubits and entanglement}\label{app:pair}
 
 Two bits have four values, $00$, $01$, $10$ and $11$, and a state of two qubits has an amplitude for each:
@@ -152,6 +155,7 @@ so her outcome has probability $\langle w|w\rangle$ and leaves Bob's qubit in $|
 \paragraph{Less entangled pairs.} The states $|\psi_\theta\rangle = \cos\theta\,|00\rangle + \sin\theta\,|11\rangle$ of Section~\ref{sec:pair} run from the product state $|00\rangle$ at $\theta = 0$ to $|\Phi^+\rangle$ at $\theta = \pi/4$. In between, the two qubits still give equal outcomes when both are measured in their basis, but $0$ is more likely than $1$. Here $|w\rangle = [d_0\cos\theta, d_1\sin\theta]$: when Alice measures $Z$, Bob's qubit is left in her direction, but when she measures $X$, it is left at the angle $\pm\theta$, not along $|{\pm}\rangle$. Only at $\theta = \pi/4$ is every measurement of either qubit on its own a fair coin; that is why $|\Phi^+\rangle$ is called \emph{maximally} entangled.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Correlations, the CHSH value and no-signaling}\label{app:chsh}
 
 \paragraph{Joint probabilities.} When Alice measures with the projectors $P_x$ and Bob with $Q_y$, the pair of outcomes $(x, y)$ has the probability

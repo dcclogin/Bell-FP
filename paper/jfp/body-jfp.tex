@@ -68,7 +68,7 @@ Each bound is necessary for membership, not sufficient: the hierarchy stands for
 \item for every run, both verdicts read off one table, its empirical model, and a demonstration of why: a no-signaling check made in separate experiments passes runs that signal (Section~\ref{sec:checked}).
 \end{itemize}
 
-We assume a reading knowledge of Haskell, including type classes, applicative functors~\citep{McBridePaterson2008} and the \hs|Reader| and \hs|State| monads~\citep{Hutton2016}; library functions are explained where they first appear. We assume no background in quantum mechanics: Section~\ref{sec:quantum} introduces the state vectors, projectors and Born rule that it uses, and Appendix~\ref{app:quantum} explains them from scratch. The complete implementation, with a test suite, is publicly available, together with \texttt{bell-test-bench.html}, an interactive page that runs the models; the section on supplementary material, at the end of the paper, gives the address.\footnote{The page is also online at \benchlink.} Every listing here is quoted from the implementation, without its comments, and numbered in the margin. Every number and table of a run is written by a program that runs the models and stops if a claim of the text about them does not hold; runs that use random numbers fix the generator first, each from the seed that Figure~\ref{fig:runs} lists, so they are reproducible.
+We assume a reading knowledge of Haskell, including type classes, applicative functors~\citep{McBridePaterson2008} and the \hs|Reader| and \hs|State| monads~\citep{Hutton2016}; library functions are explained where they first appear. We assume no background in quantum mechanics: Section~\ref{sec:quantum} introduces the state vectors, projectors and Born rule that it uses, and Appendix~\ref{app:quantum} explains them from scratch. The complete implementation, with a test suite, is publicly available, together with an interactive page that runs the models; the section on supplementary material, at the end of the paper, gives the address. Every listing here is quoted from the implementation, without its comments, and numbered in the margin. Every run here is reproducible: a run that uses random numbers starts from the seed that Figure~\ref{fig:runs} lists.
 
 %% =====================================================================
 \FloatBarrier
@@ -108,6 +108,7 @@ These two instances mark out the range of the framework. Pure boxes are too weak
 A CHSH experiment is not one trial but many, with varying settings. This section adds what repetition requires: a second layer of effects, a scheduler that chooses the settings, the record of a run with the table that is tallied from it, and the two verdicts that are read off that table.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Two layers of effects}\label{sec:layers}
 
 Repetition gives the boxes an opportunity that a single trial does not: they can coordinate \emph{across} trials, without communicating during any one of them. The memory loophole of real Bell tests is of this kind~\citep{Barrett2002,Larsson2014}. To model such coordination, we distinguish the effects inside one trial, in the monad \hs|t|, from effects that persist across the trials of an experiment, in a second monad:
@@ -131,6 +132,7 @@ Figure~\ref{fig:layers} shows the architecture that results: two layers, and the
 \end{figure}
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Schedulers}\label{sec:schedules}
 
 Every experiment now needs a \emph{scheduler}: an instruction of the experiment layer that returns the settings Alice and Bob use at the current step. Section~\ref{sec:boxes} went through the four contexts once, in a fixed order: \hs|(A0, B0)|, then \hs|(A0, B1)|, then \hs|(A1, B0)|, and finally \hs|(A1, B1)|. That order was arbitrary, and we do not expect it to affect the result of the experiment. In a real Bell test, Alice and Bob choose their settings at random, and so can a scheduler:
@@ -142,6 +144,7 @@ The settings that a scheduler produces, step after step, are its \emph{schedule}
 Every run in \hs|IO| in this paper is wrapped in a \hs|seeded s| of its own, so it starts from the same generator whatever ran before it; runs in \hs|Identity| draw nothing at random. Figure~\ref{fig:runs} lists the seed of every run. Within a run, the draws are made step after step and, within a step, in the order of the code: first the scheduler's coins (under the random schedule two, Alice's then Bob's; under the fixed one none), then whatever the membrane and the boxes draw. The generator is the \hs|StdGen| of Haskell's \texttt{random} library, version 1.3.1 on \texttt{splitmix} 0.1.2, which the build of this paper pins; another version may draw differently from the same seed.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{One experiment, one table}\label{sec:run}
 
 We can now generalize the CHSH calculation of Section~\ref{sec:boxes} to a given scheduler and any number of steps.
@@ -185,6 +188,7 @@ Here \hs|<$>| applies a function to the result of a computation: \hs|chsh| runs 
 \end{figure}
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Testing no-signaling}\label{sec:verdicts}
 
 The same table decides no-signaling. With outcomes $\pm1$, Equation~\eqref{eq:ns} amounts to four equations, one per party and setting:
@@ -205,7 +209,7 @@ The frequencies of a finite run are rarely exactly equal, so \hs|violated| decid
 Frequencies that agree exactly are never flagged, and frequencies $1$ and $0$ are flagged as soon as the two contexts together have more than $16$ trials. At four standard errors, a large run of a model that does not signal is flagged in fewer than one run in three thousand.
 
 A report holds the table of a run, its CHSH value and the conditions that the run violates; we say that a run \emph{signals} when it violates at least one. \hs|report| runs the experiment once, builds its table, and reads both verdicts off it; \hs|chshReport| takes the same arguments as \hs|chsh|:
-\code{62-66,68-72,75-77,79-80}{CHSH/NoSignaling.hs}[lst:report]
+\code{62-66,68-72,75-77}{CHSH/NoSignaling.hs}[lst:report]
 Every CHSH value and every verdict in the rest of this paper comes from such a report: one run of \val{nTrials} trials, one table, both verdicts. We run each model under the fixed schedule, the random one or both; under the fixed schedule, each context gets \val{nPerContext} trials. Figure~\ref{fig:vocabulary} collects the vocabulary.
 
 \begin{figure}[htbp]
@@ -232,9 +236,8 @@ verdicts & the CHSH value of a table, and whether it \emph{signals} & \vty{Repor
 \label{fig:vocabulary}
 \end{figure}
 
-The two models of Section~\ref{sec:boxes} already show the check at work. Pure boxes give CHSH \val{pure-fixed/chsh} and do not signal.\footnote{This run uses the pure boxes of the accompanying module \texttt{CHSH.Identity}: Alice answers \hs|Plus| at \hs|A0| and \hs|Minus| at \hs|A1|, and Bob the reverse. The all-plus boxes are a second instance for \hs|Identity|, in a module of its own.} The boxes with a shared location give CHSH \val{shared/chsh}, and Bob's frequency of \hs|Plus| at \hs|B1| is \val{shared/run/BobB1/1} next to \hs|A0| and \val{shared/run/BobB1/2} next to \hs|A1|: he signals, as intended.
-
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Scheduler-induced loopholes}\label{sec:clocked}
 
 The two models so far cannot tell one schedule from another, because their outcomes depend on the settings alone. Here are \emph{clocked} boxes, which also consult the current step of the experiment:
@@ -279,14 +282,16 @@ Bell's own analysis avoids such pitfalls by giving all variation from trial to t
 In our framework, $\lambda$ is not a new concept but a name for what state, clocks and other effects have been doing all along: varying the behavior of the boxes across trials. Bell's theorem rests on three assumptions about how they may do so. We state each as a property of a model, named by what it asks of the program, with the name of the assumption in the literature on Bell's theorem in parentheses (Section~\ref{sec:related}):
 \begin{itemize}
 \item \textbf{Blind} ($\lambda$-independence). The strategy is independent of the settings, $\pr{a, b}{\lambda} = \fr{\lambda}$: the code that draws $\lambda$ does not see them.
-\item \textbf{Local} (parameter independence). Each box answers from its own setting and $\lambda$ alone, whatever the other setting: $\pr{a, b, \lambda}{x} = \pr{a, \lambda}{x}$ and $\pr{a, b, \lambda}{y} = \pr{b, \lambda}{y}$.
+\item \textbf{Local} (parameter independence). Each box answers from its own setting and $\lambda$ alone: $\pr{a, b, \lambda}{x} = \pr{a, \lambda}{x}$ and $\pr{a, b, \lambda}{y} = \pr{b, \lambda}{y}$.
 \item \textbf{Factored} (outcome independence). Given the settings and $\lambda$, the two outcomes are independent: $\pr{a, b, \lambda}{x, y} = \pr{a, b, \lambda}{x} \cdot \pr{a, b, \lambda}{y}$.
 \end{itemize}
 Together they bound the CHSH value by $2$~\citep{Bell1964,Brandenburger2008}. For a fixed $\lambda$, local and factored boxes answer, each from its own setting, independently of each other, so the regrouping of Section~\ref{sec:intro} applies to their average outcomes, which lie between $-1$ and $+1$, and gives the same bound. Blindness lets us average the bound over $\lambda$, because $\lambda$ has the same distribution in every context.
 
+
 Each form of non-classical behavior in this paper comes from giving up one of the three properties. The loopholes of Sections~\ref{sec:clocked} and~\ref{sec:staging} and the superdeterminism of Section~\ref{sec:superdet} are not blind. The quantum boxes of Section~\ref{sec:quantum} and the PR boxes of Section~\ref{sec:pr} are not factored. The shared location of Section~\ref{sec:boxes} and the hidden states of Section~\ref{sec:hidden} are not local. This section first makes the three properties explicit in code: local and factored in the boxes (Section~\ref{sec:lhv}), blind in the sampler that draws $\lambda$ (Section~\ref{sec:staging}), whose type alone, we will see, does not make it so. It then gives up blindness outright (Section~\ref{sec:superdet}).
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Local hidden variables as immutable data}\label{sec:lhv}
 
 In the CHSH scenario, a deterministic local strategy says in advance which outcome each box gives at each of its settings. It consists of four outcomes:
@@ -303,9 +308,11 @@ The boxes read their strategy from a \hs|Reader| monad (\hs|LHV| stands for \emp
 \code{25-25,28-32}{CHSH/LHV.hs}
 Note that $\lambda$ is a \emph{deterministic} strategy; randomness enters only through how $\lambda$ is sampled across trials.
 
+\enlargethispage{\baselineskip}
 \paragraph{Local and factored.} These boxes have both properties by construction. They are local: \hs|localA| receives an \hs|ASetting| and has access to $\lambda$, but none to a \hs|BSetting|, and likewise \hs|localB|; and a reader monad lets both boxes read $\lambda$, but lets neither write anything that the other could read. They are factored: \hs|jointAB| keeps its default (\ref{lst:trialmodel}), which runs the two reads and pairs their results. Locality needs both, the types and the effect. The shared location of Section~\ref{sec:boxes} has methods of the same types and is not local: \hs|State| lets Alice write her setting where Bob reads it.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Blind sampling}\label{sec:staging}
 
 It remains to say how $\lambda$ varies across trials, and what keeps it blind to the settings.
@@ -339,7 +346,9 @@ The sampler cycles with the step, and so does the scheduler, so $i \bmod 4$ fixe
 \hs|biasPlus2Loophole 7 8| draws the all-plus strategy unless $i \bmod 8 = 7$, and the anti-correlated one when it is. Under the fixed schedule, a step with $i \bmod 8 = 7$ always measures \hs|(A1, B1)|, the context of the minus term in CHSH. The run reaches CHSH \val{lhv-loophole/chsh}, beyond the classical bound, with a sampler of type \hs|Sampler e| and local deterministic boxes; its table shows Bob at \hs|B1| signaling (\val{lhv-loophole/run/BobB1/1} next to \hs|A0|, \val{lhv-loophole/run/BobB1/2} next to \hs|A1|). Its variant \hs|biasPlus2Blocks 7 8| draws one strategy per block of four steps and so cannot single out a context: it gives $4 \cdot \frac78 - 2 = \val{lhv-blocks/chsh}$ and does not signal.
 
 \paragraph{Why the type is not enough.} So the type of the sampler does not make a model blind. It keeps the settings themselves out of the sampler's hands, but not what determines them: the scheduler and the sampler read the same step, and through it a sampler can follow a scheduler that reads the step.
-\begin{figure}[b]
+% Figure 7 at the foot of the page that cites it, or at the head of the next
+\suppressfloats[t]%
+\begin{figure}[tbp]
 \centering
 \begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[bell,
     stepwire/.style={->, draw=black, line width=0.9pt},
@@ -390,6 +399,7 @@ Under the fixed schedule, \hs|fresh uniformIO| gives CHSH \val{lhv-fresh/chsh} a
 All of these samplers followed the settings at most indirectly, through the step. Section~\ref{sec:superdet} hands the settings to the sampler outright.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Superdeterminism: A sampler that sees the settings}\label{sec:superdet}
 
 The samplers of Section~\ref{sec:staging} are not handed the settings. Superdeterministic models give up exactly this: informally, superdeterminism~\citep{HossenfelderPalmer2020,Palmer2009,tHooft2016} allows the hidden variable $\lambda$ to depend on the measurement settings themselves, which some presentations describe as a failure of ``free choice''~\citep{ConwayKochen2006,ConwayKochen2009}. In our framework, it means letting the code that draws $\lambda$ see the settings $(a, b)$ (Figure~\ref{fig:superdet}). Nothing non-classical needs to happen inside the boxes: they may remain local, factored and deterministic.
@@ -479,6 +489,7 @@ Quantum mechanics departs from classical behavior here. It does not let one box 
 \paragraph{What this model is (and is not).} We write the quantum boxes as a quantum computing textbook writes them~\citep{NielsenChuang2010}: the state of two qubits is a vector of amplitudes, a measurement is a pair of projectors, and the Born rule gives the probability of each outcome and the state that the outcome leaves. Real amplitudes suffice for the CHSH experiment, so the linear algebra is that of lists of real numbers: vectors of four entries, and matrices of two by two or four by four. The model does not simulate a physical apparatus, and it is not a general simulator of quantum programs, as the Quantum IO monad of \citet{AltenkirchGreen2010} is: it computes only the statistics of measuring two qubits. Sections~\ref{sec:qubits} and~\ref{sec:pair} set up this linear algebra; a reader who knows it can go straight to Section~\ref{sec:override}.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Qubits and measurements}\label{sec:qubits}
 
 A qubit has two basis states, $|0\rangle$ and $|1\rangle$, and a pair of qubits has four, $|00\rangle$, $|01\rangle$, $|10\rangle$ and $|11\rangle$: the first digit for Alice's qubit, the second for Bob's. A state of the pair is a vector of four \emph{amplitudes}, one for each basis state; their squares are the probabilities of finding the pair in each basis state, and add up to $1$. An operator on the pair is a four-by-four matrix. Both are lists of numbers here.
@@ -511,6 +522,7 @@ In code, the projector \hs|p| plays $P$: \hs|probability p psi| is \hs!psi <| p 
 \code{87-88,90-91,94-97}{CHSH/Quantum.hs}
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{An entangled pair}\label{sec:pair}
 
 A source prepares the pair in a state. The maximally entangled state $|\Phi^+\rangle$ gives equal amplitudes to $|00\rangle$ and $|11\rangle$, and none to the other two: the qubits are both $0$ or both $1$. A parameter $\theta$ weighs the two terms, and the states $|\psi_\theta\rangle$ include $|\Phi^+\rangle$ at $\theta = \pi/4$:
@@ -523,6 +535,7 @@ At $\theta = 0$ the pair is in $|00\rangle$, which is not entangled at all:
 \code{102-102,105-106,110-111}{CHSH/Quantum.hs}
 Either qubit of $|\Phi^+\rangle$, on its own, gives each outcome with probability $1/2$, whatever is measured. When Alice measures her qubit, the state collapses, and Bob's qubit is left in the state in which her observable is certain to give her outcome. Measuring $Z$ leaves $|00\rangle$ for \hs|Plus| and $|11\rangle$ for \hs|Minus|; measuring $X$ leaves $|{+}{+}\rangle$ for \hs|Plus| and $|{-}{-}\rangle$ for \hs|Minus|. Here $|{\pm}\rangle = (|0\rangle \pm |1\rangle)/\sqrt2$ are the states of one qubit in which $X$ is certain to give \hs|Plus| or \hs|Minus|, and $|00\rangle + |11\rangle$ is also $|{+}{+}\rangle + |{-}{-}\rangle$.
 
+\enlargethispage{\baselineskip}
 The correlator of a context, the average of $xy$, is
 \[
   E(a, b) = \langle\psi|A \otimes B|\psi\rangle
@@ -536,6 +549,7 @@ For $|\Phi^+\rangle$, the averages $\langle\psi|Z \otimes Z|\psi\rangle$ and $\l
 The parameter moves the CHSH value from $\sqrt2 \approx \val{theta/zero}$ at $\theta = 0$ up to the bound $2\sqrt2$ at $\theta = \pi/4$. On the way it exceeds the classical bound $2$ once $\sin 2\theta > \sqrt2 - 1$, that is, from $\theta \approx \val{theta/classical}$ on, about $\val{theta/classicalDeg}^\circ$. These observables are the best ones only at $\theta = \pi/4$; for any other $\theta$, other observables give a larger value.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Overriding \texttt{jointAB}}\label{sec:override}
 
 The trial monad holds the state of the pair, and flips coins in \hs|IO|. The local responses read the state with \hs|get|, measure each qubit on its own, and leave the state as it is. The joint response, however, pairs two computations that also write to the state:
@@ -569,6 +583,7 @@ In a monad, \hs|liftA2| runs its two computations in turn, in the default as in 
 What decides is what is written. Alice's box writes a collapse by an outcome drawn during the trial, so that for a given state there is an outcome to sum over; and the collapse acts through projectors that commute with Bob's and add up to the identity, so that the sum erases her setting. The boxes of Section~\ref{sec:hidden} lack the first: given $\lambda$, nothing in their trial is random, and what Alice's box writes into Bob's entries depends on her setting.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{CHSH behavior and no-signaling}\label{sec:quantum-ns}
 
 We run the maximally entangled pair under each schedule. Both runs come close to $2\sqrt2 \approx \val{tsirelson}$: \val{quantum-fixed/chsh} under the fixed schedule and \val{quantum-random/chsh} under the random one. The membrane ignores the step, so the choice of schedule has no effect. Neither run signals, and the table of the first is the empirical model of the quantum boxes:
@@ -588,6 +603,7 @@ Alice answers \hs|Plus| with frequency \val{quantum-partial/run/AliceA0/1} at \h
 The quantum boxes of Section~\ref{sec:quantum} exceed the classical bound without signaling and without a hidden variable: they give up factoring, and stay blind and local. PR boxes~\citep{PopescuRohrlich1994} take this departure to its extreme. A PR box satisfies no-signaling exactly, and yet reaches the algebraic maximum $4$ of the CHSH expression. Its correlations are stronger than any that quantum mechanics allows, although they permit no faster-than-light communication between the parties; for this reason PR boxes are often described as ``super-quantum'' or ``post-quantum.'' In our code they are written as the quantum boxes are, by overriding \hs|jointAB|, and for them the override is needed: their trial monad has no state through which one box could depend on the other.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{The PR constraint}
 
 The defining property of a PR box is easiest to state in bits. Let the settings be bits $a, b \in \{0, 1\}$, and let the outcomes be bits $x, y \in \{0, 1\}$. The PR constraint is
@@ -597,6 +613,7 @@ The defining property of a PR box is easiest to state in bits. Let the settings 
 together with the requirement that $x$ and $y$ are each uniform. Translated back into outcomes $\pm1$, the constraint makes the outcomes agree in three contexts and disagree in the fourth, so all four CHSH terms contribute $+1$, for a total of $4$. The two outcomes are perfectly correlated or anti-correlated, depending on the context, and yet neither party's marginal distribution depends on the other party's setting. The model is therefore exactly no-signaling.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{A PR trial monad}
 
 Like the quantum boxes, PR boxes are most naturally written with genuine randomness. Their trial monad wraps \hs|IO|:
@@ -625,6 +642,7 @@ Keeping only some pairs is post-selection, which in a real Bell test is the dete
 The constraint does not supply this by itself: on coins biased to $3/4$, the same \hs|jointAB| still reaches CHSH $4$, but Alice's probability of \hs|Plus| at \hs|A1| is \val{pr/biasedB0} next to \hs|B0| and \val{pr/biasedB1} next to \hs|B1|. Local responses that read, and rewrite, a hidden variable do appear in Section~\ref{sec:prstate}, at the price of locality.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Quantum versus PR: Global assignments}\label{sec:contextuality}
 
 The quantum boxes and the PR box give up the same property in the same method. What, then, separates their tables, apart from the CHSH value? A value of type \hs|Lambda| fixes an outcome for each of the four settings at once: it is a \emph{global assignment}. The statistics of a run come from blind, local, factored boxes exactly when they come from a probability distribution over such values~\citep{Fine1982,AbramskyBrandenburger2011}. Neither the quantum boxes nor the PR box has such a distribution, since both exceed the classical bound. They differ in how far they are from having one.
@@ -699,6 +717,7 @@ The quantum boxes and the PR box kept no hidden variable. The table of the PR bo
 \end{figure}
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{The PR box from a hidden state}\label{sec:prstate}
 
 The trial monad is a state monad over $\lambda$:
@@ -718,6 +737,7 @@ We run the model with the cycling sampler under each schedule, and with the cons
 No-signaling here is a property of the sampler, not of the boxes. The quantum boxes also write to a state during a trial, and have the opposite properties: they are local and not factored. The difference is in what the writes carry (Section~\ref{sec:override}). Here the mask is an entry of $\lambda$, drawn by the sampler before the trial; for a given $\lambda$ there is no mask, and Bob's outcome depends on Alice's setting. There, what Alice's box writes depends on her outcome, drawn during the trial, and averaged over that outcome it changes nothing for Bob, whatever the state: the quantum boxes do not signal from any state, and no-signaling is a property of the boxes.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{The Bell table from a hidden state}\label{sec:belltable}
 
 A hidden state that the boxes rewrite can also produce correlations weaker than the PR box's, among them correlations that quantum mechanics realizes. Figure~\ref{fig:belltable} shows the Bell table of \citet{Abramsky2017}: the outcomes always agree in context \hs|(A0, B0)|, agree three times in four in \hs|(A0, B1)| and \hs|(A1, B0)|, and agree once in four in \hs|(A1, B1)|. Its CHSH value is $1 + \frac12 + \frac12 + \frac12 = 2.5$, above the classical bound $2$ and below the Tsirelson bound $2\sqrt2$. The quantum boxes of Section~\ref{sec:quantum} realize it, with other observables: in the state $|\Phi^+\rangle$, with Alice measuring $Z$ or $(Z + \sqrt3\,X)/2$ and Bob measuring $Z$ or $(Z - \sqrt3\,X)/2$, the outcomes agree with probability $1$, $3/4$, $3/4$ and $1/4$. (The accompanying code computes these four probabilities by the Born rule on the pair.)
@@ -765,6 +785,7 @@ A hidden variable that the boxes may rewrite thus reaches a quantum table as eas
 Every verdict so far was read off the table of the run that produced the CHSH value. This section shows why that matters, by comparing it with the obvious alternative: checking no-signaling in experiments of its own.
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Two ways to check}
 
 Equation~\eqref{eq:four} compares conditional probabilities at fixed settings. It is tempting to estimate them in separate experiments at fixed settings: fix $(a, b)$, run the trial at the steps $0, \ldots, n-1$, and count the outcomes. No scheduler is involved, and the CHSH value comes from another run.\footnote{An earlier version of this paper checked no-signaling in this way, with $\val{nSep}$ trials per context and a tolerance of $\val{eps}$ on each difference of frequencies.} Figure~\ref{fig:twoways} sets this check beside the one of Section~\ref{sec:verdicts} (\ref{lst:report}), in which both verdicts come from one table.
@@ -815,12 +836,26 @@ Equation~\eqref{eq:four} compares conditional probabilities at fixed settings. I
 \end{figure}
 
 %% ---------------------------------------------------------------------
+\FloatBarrier
 \subsection{Why the two can differ}
 
-% The table of every run, defined here so that it opens the next page:
-% defined in Section 8.3, it is still pending at the end of the section,
-% where the float barrier of placeins then clears the page.
-\begin{figure}[t]
+Write $\pr{a, b}{y}_i$ for the probability of Bob's outcome $y$ at step $i$ when the settings are $(a, b)$, and recall that $\fr{a, b}_i$ is the probability that the scheduler picks $(a, b)$ at step $i$. The run's table averages over the steps that measured $(a, b)$; the separate check fixes $(a, b)$ and uses every step once:
+\begin{equation}\label{eq:runcheck}
+  \pr{a, b}{y}_{\mathrm{run}} = \frac{\sum_{i} \fr{a, b}_i\, \pr{a, b}{y}_i}{\sum_{i} \fr{a, b}_i},
+  \qquad\qquad
+  \pr{a, b}{y}_{\mathrm{check}} = \frac{1}{n} \sum_{i} \pr{a, b}{y}_i.
+\end{equation}
+The two agree when $\pr{a, b}{y}_i$ is the same at every step, as for the quantum and PR boxes, whose membranes ignore the step, or when $\fr{a, b}_i$ is, as under the random schedule. They can differ when both change with $i$: under the fixed schedule, with a membrane that passes the step on to the boxes, or with a sampler that reads it. The same holds for Alice's outcome $x$.
+
+The clocked boxes with the clock visible are an example. For them, $\pr{a, b}{\yp}_i$ is $0$ when $i \bmod 4 = 3$ and $1$ otherwise, whatever $(a, b)$. The separate check therefore sees Bob answer \hs|Plus| at \hs|B1| with frequency $3/4$ next to either of Alice's settings (\val{clock-visible-fixed/sep/BobB1/1} and \val{clock-visible-fixed/sep/BobB1/2} in our run of it), and it passes. Under the fixed schedule, the run measures \hs|(A1, B1)| exactly at the steps where Bob answers \hs|Minus|, and finds \val{clock-visible-fixed/run/BobB1/1} next to \hs|A0| and \val{clock-visible-fixed/run/BobB1/2} next to \hs|A1|. Of the two experiments, only the run is the one whose CHSH value was reported.
+
+%% ---------------------------------------------------------------------
+\FloatBarrier
+\subsection{Every model, both checks}
+
+Figure~\ref{fig:runs} lists the runs of this paper, each with the verdict of its own table and that of the separate check on the same membrane. The separate check passes four runs whose own table signals: the clocked boxes with the clock visible, the cycling sampler and the biased sampler of Section~\ref{sec:staging}, and the sampler that peeks, all under the fixed schedule. In all four, the step correlates the settings with the behavior of the boxes. The separate check never sees the schedule, so it never sees the correlation, and its verdict is the same under either schedule; the verdict of the run depends on the schedule, as it must.
+
+\begin{figure}[htbp]
 \centering
 {\small\renewcommand{\arraystretch}{1.04}\setlength{\tabcolsep}{2.9pt}%
 \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}l l l r r l c@{}}
@@ -834,33 +869,13 @@ Model & Sampler & Schedule & Seed & CHSH & In the run & Separate\\
 \label{fig:runs}
 \end{figure}
 
-Write $\pr{a, b}{y}_i$ for the probability of Bob's outcome $y$ at step $i$ when the settings are $(a, b)$, and recall that $\fr{a, b}_i$ is the probability that the scheduler picks $(a, b)$ at step $i$. The run's table averages over the steps that measured $(a, b)$; the separate check fixes $(a, b)$ and uses every step once:
-\begin{equation}\label{eq:runcheck}
-  \pr{a, b}{y}_{\mathrm{run}} = \frac{\sum_{i} \fr{a, b}_i\, \pr{a, b}{y}_i}{\sum_{i} \fr{a, b}_i},
-  \qquad\qquad
-  \pr{a, b}{y}_{\mathrm{check}} = \frac{1}{n} \sum_{i} \pr{a, b}{y}_i.
-\end{equation}
-The two agree when $\pr{a, b}{y}_i$ is the same at every step, as for the quantum and PR boxes, whose membranes ignore the step, or when $\fr{a, b}_i$ is, as under the random schedule. They can differ when both change with $i$: under the fixed schedule, with a membrane that passes the step on to the boxes, or with a sampler that reads it. The same holds for Alice's outcome $x$.
-
-The clocked boxes with the clock visible are an example. For them, $\pr{a, b}{\yp}_i$ is $0$ when $i \bmod 4 = 3$ and $1$ otherwise, whatever $(a, b)$. The separate check therefore sees Bob answer \hs|Plus| at \hs|B1| with frequency $3/4$ next to either of Alice's settings (\val{clock-visible-fixed/sep/BobB1/1} and \val{clock-visible-fixed/sep/BobB1/2} in our run of it), and it passes. Under the fixed schedule, the run measures \hs|(A1, B1)| exactly at the steps where Bob answers \hs|Minus|, and finds \val{clock-visible-fixed/run/BobB1/1} next to \hs|A0| and \val{clock-visible-fixed/run/BobB1/2} next to \hs|A1|. Of the two experiments, only the run is the one whose CHSH value was reported.
-
-%% ---------------------------------------------------------------------
-\subsection{Every model, both checks}
-
-Figure~\ref{fig:runs} lists the runs of this paper, each with the verdict of its own table and that of the separate check on the same membrane. The separate check passes four runs whose own table signals: the clocked boxes with the clock visible, the cycling sampler and the biased sampler of Section~\ref{sec:staging}, and the sampler that peeks, all under the fixed schedule. In all four, the step correlates the settings with the behavior of the boxes. The separate check never sees the schedule, so it never sees the correlation, and its verdict is the same under either schedule; the verdict of the run depends on the schedule, as it must.
-
 The two checks agree on every other run that has both: on the shared location and the PR box from a hidden state with \hs|plus2|, which signal within a trial, and on the quantum and PR boxes, whose membranes ignore the step.
 
 Superdeterministic runs have no entry in the last column. Their membrane depends on the settings, and a separate check must choose which settings to hand it. Our earlier version handed it the scheduler's settings at each step, by running the scheduler a second time inside the membrane. That membrane is \hs|runTrialLHV (peek fixedSchedule cheatLam)|, whose run signals while its separate check passes; and under a random schedule it loses the cheat altogether (CHSH \val{peek-random/chsh}), because the second run of the scheduler flips new coins. In a run, no such choice arises: the trial hands the membrane the settings it drew.
 
 %% =====================================================================
-% No float barrier before this section: the table of every run (Figure 14)
-% may open the page on which Section 8 ends. With the barrier, a figure
-% still pending here clears the page and strands the last line of Section 8.
-\makeatletter\let\bf@secFB\@fb@secFB \let\@fb@secFB\relax\makeatother
 \FloatBarrier
 \section{Related work}\label{sec:related}
-\makeatletter\let\@fb@secFB\bf@secFB\makeatother
 
 \paragraph{Bell's assumptions.} \citet{Bell1964} introduced local hidden-variable theories, and \citet{CHSH1969} turned his argument into the inequality that experiments test, from \citet{Aspect1982} to the loophole-free test of \citet{Hensen2015}. Our three properties are the standard assumptions behind it. Blindness is $\lambda$-independence, also called measurement independence~\citep{Brunner2014}. Local and factored are the two conditions into which \citet{Jarrett1984} split Bell's locality, and which he called locality and completeness; \citet{Shimony1984} named them parameter independence and outcome independence. Quantum mechanics keeps parameter independence and violates outcome independence: in our code, Bob's outcome depends on Alice's through the collapse, but, averaged over her outcome, not on her setting (Section~\ref{sec:override}). The hidden states of Section~\ref{sec:hidden} violate parameter independence instead: the settings and $\lambda$ determine both outcomes, so outcome independence holds trivially, and Bob's outcome depends on Alice's setting. A hidden variable that the boxes rewrite is a local hidden variable with communication: the box that goes first leaves a message in $\lambda$ for the other. For projective measurements on a maximally entangled pair of qubits, \citet{BrassardCleveTapp1999} simulate the quantum correlations with a bounded number of classical bits, and \citet{TonerBacon2003} with a single one. \citet{Brandenburger2008} classify these properties and the relations among them. Superdeterminism~\citep{HossenfelderPalmer2020,Palmer2009,tHooft2016} and the free will theorems~\citep{ConwayKochen2006,ConwayKochen2009} concern the first.
 

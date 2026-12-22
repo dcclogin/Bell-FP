@@ -136,6 +136,15 @@
 \makeatother
 
 %% ---------------------------------------------------------------------
+%% Page breaks of one version: the two versions break their pages in
+%% different places, so an adjustment of one page, such as \enlargethispage
+%% or \looseness, holds for one version only. \ingeneral{...} is set here
+%% and \injfp{...} is not; jfp/jfpify.py writes the JFP sources with the
+%% contents of each \injfp and without each \ingeneral.
+\newcommand{\ingeneral}[1]{#1}
+\newcommand{\injfp}[1]{}
+
+%% ---------------------------------------------------------------------
 %% Numbers from the runs: \val{KEY}, written by gen/ into values.tex
 
 \makeatletter
@@ -164,8 +173,8 @@
 \newcommand{\fr}[1]{[\,#1\,]}
 \newcommand{\tA}[1]{\texttt{A#1}}
 \newcommand{\tB}[1]{\texttt{B#1}}
-\newcommand{\xp}{x{=}{+}}
-\newcommand{\yp}{y{=}{+}}
+\newcommand{\xp}{x = {+}}
+\newcommand{\yp}{y = {+}}
 \newcommand{\pausehere}{\begin{center}\small\textcolor{TextGray}{\ding{167}\quad\ding{167}}\end{center}}
 \newcommand{\kw}[1]{\textcolor{HsKeyword}{\textbf{#1}}}
 % a type and a function in the colours of the listings, for table cells

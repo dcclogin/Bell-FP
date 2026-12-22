@@ -10,6 +10,11 @@ HEADINGS below; the script stops on one that is not, so that a heading added
 to body.tex or appendix.tex cannot reach the JFP version in title case.
 Paragraph headings are sentence case already, except the ones in PARAGRAPHS.
 
+The script also puts a \\FloatBarrier before every \\section and \\subsection,
+which the general version's preamble adds to the commands themselves, and
+writes the page breaks of one version (preamble-macros.tex): it keeps the
+contents of each \\injfp{...} and drops each \\ingeneral{...}.
+
 Run from anywhere:  python3 paper/jfp/jfpify.py
 """
 import re
@@ -90,6 +95,23 @@ def fit_width(text):
     return text
 
 COMMAND = re.compile(r"\\(section|subsection|subsubsection|paragraph)(\*?)\{")
+# page breaks of one version (preamble-macros.tex): \injfp{...} keeps its
+# contents here, \ingeneral{...} goes
+ONE_VERSION = re.compile(r"\\(injfp|ingeneral)\{")
+
+
+def one_version(text):
+    out, pos = [], 0
+    for m in ONE_VERSION.finditer(text):
+        if m.start() < pos:
+            continue
+        close = braced(text, m.end() - 1)
+        out.append(text[pos:m.start()])
+        if m.group(1) == "injfp":
+            out.append(text[m.end():close - 1])
+        pos = close
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def braced(text, start):
@@ -130,8 +152,9 @@ def convert(text, name):
     result = result.replace(r"\addcontentsline{toc}{section}{AI Use}", r"\addcontentsline{toc}{section}{AI use}")
     result = result.replace(r"\addcontentsline{toc}{section}{Supplementary Material}", r"\addcontentsline{toc}{section}{Supplementary material}")
     # jfp-epi forbids redefining \section, which placeins[section] does: keep
-    # the floats in their sections with an explicit barrier before each one
-    return re.sub(r"^(\\section\*?\{)", r"\\FloatBarrier\n\1", result, flags=re.M)
+    # the floats in their sections and subsections with an explicit barrier
+    # before each heading
+    return re.sub(r"^(\\(?:sub)?section\*?\{)", r"\\FloatBarrier\n\1", result, flags=re.M)
 
 
 def main():
@@ -143,7 +166,7 @@ def main():
                 text = text.replace(old, new)
                 used.add(k)
         new = ("% written by jfpify.py from " + source + "; do not edit\n"
-               + fit_width(convert(text, source)))
+               + fit_width(convert(one_version(text), source)))
         path = HERE / target
         if not path.exists() or path.read_text(encoding="utf-8") != new:
             path.write_text(new, encoding="utf-8")
