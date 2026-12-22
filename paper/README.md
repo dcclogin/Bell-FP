@@ -7,7 +7,7 @@ paper/
 ├── Makefile                      builds everything, from this folder (below)
 ├── general/                      the general version, and everything it reads
 │   ├── paper-submission.tex      main file: fonts, layout, front matter
-│   ├── paper-submission.pdf      the paper (49 pages)
+│   ├── paper-submission.pdf      the paper (48 pages)
 │   ├── abstract.tex              ┐
 │   ├── body.tex                  │ the text and the preambles,
 │   ├── appendix.tex              │ shared with jfp/
@@ -24,8 +24,8 @@ paper/
     ├── jfp-epi.cls                      the class, version 1.2
     ├── jfpify.py                        writes body-jfp.tex, appendix-jfp.tex
     ├── body-jfp.tex, appendix-jfp.tex   (written) headings in sentence case
-    ├── paper-submission-jfp.pdf         the preprint (48 pages)
-    ├── paper-submission-jfp-review.pdf  for the reviewers (48 pages)
+    ├── paper-submission-jfp.pdf         the preprint (46 pages)
+    ├── paper-submission-jfp-review.pdf  for the reviewers (46 pages)
     └── arxiv/                           the arXiv submission of paper-submission-jfp.pdf
         ├── arxivify.py                  writes the zip: main.tex as one file, the code as one zip
         ├── anc-README.md                the README of its ancillary files (the code)
@@ -47,14 +47,14 @@ make generated    # rerun the data program (31 runs, 52 claims) into general/gen
 make sources      # rewrite general/src-ascii/ only
 ```
 
-`make` and `make jfp` refresh `src-ascii/` first, and rerun the data program if the code has changed. Needs Python 3, GHC 9.4 with cabal, and tectonic. The general version sets its code in the system font Ioskeley Mono; the JFP version uses only fonts from TeX Live.
+`make` and `make jfp` refresh `src-ascii/` first, and rerun the data program if the code has changed. Needs Python 3, GHC 9.4 with cabal, and tectonic. The general version sets its code in the system font Ioskeley Mono; the JFP version uses only fonts from TeX Live: Times for the text, as the JFP class sets it, and Inconsolata for the code.
 
 ## Editing
 
 - Edit the text in `general/` only: `abstract.tex`, `body.tex`, `appendix.tex` and the preambles. Both versions read them.
 - Do not edit the files marked "(written)" above: the next build overwrites them. `body-jfp.tex` and `appendix-jfp.tex` come from `body.tex` and `appendix.tex`.
 - A new section heading must also go into `HEADINGS` in `jfp/jfpify.py`, with its sentence-case form; `jfpify.py` stops on a heading it does not know.
-- A figure stays in the section or subsection that holds its source: it appears after that heading and before the next one. Put its source after the paragraph that first refers to it. A `\suppressfloats[t]` just before the source keeps a figure off the top of the page that cites it: Figure 7 sits at the foot of that page, or else at the head of the next.
+- A figure stays in the section or subsection that holds its source: it appears after that heading and before the next one. Put its source after the paragraph that first refers to it. A figure that would float to the foot of a page whose subsection ends above it leaves a gap above itself; give it `[h]` after the last paragraph of its subsection instead (Figures 7 and 11). When a figure would otherwise come after the end of its subsection, put its source before the paragraph that cites it, with `[tbp]` (Figures 5 and 17). A subsection heading that follows a figure at the foot of a full page is no problem: `preamble-packages.tex` lets the page end before the barrier acts.
 - The two versions break their pages in different places. After a change to the text, check both for pages that end far too short; an adjustment of one page in one version, such as `\enlargethispage`, goes into `\ingeneral{...}` or `\injfp{...}`.
 - The JFP main file names the shared files through `\shareddir`, which it sets to `../general/`. `preamble-macros.tex` names the files it reads (`src-ascii/`, `generated/`) the same way, and the general version leaves `\shareddir` empty. For arXiv, `arxivify.py` writes the paper into one `main.tex`: the parts, every listing (a `lstlisting` with the lines it quotes), the data and the bibliography. It stops unless that file typesets as the sources do, byte for byte. If you change `\code` or `\tablerows` in `preamble-macros.tex`, change `arxivify.py` with them; it stops when they no longer match what it expects.
 

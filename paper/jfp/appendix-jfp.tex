@@ -180,13 +180,7 @@ In the four contexts of Section~\ref{sec:qubits}, Alice measures along $0^\circ$
 \]
 in which her observable does not appear. This is the argument of Section~\ref{sec:override}.
 
-\paragraph{Correlations of less entangled pairs.} For $|\psi_\theta\rangle$, the averages of $Z \otimes Z$, $X \otimes X$, $Z \otimes X$ and $X \otimes Z$ are $1$, $\sin 2\theta$, $0$ and $0$, so
-\[
-  E = \cos\varphi_A \cos\varphi_B + \sin 2\theta\, \sin\varphi_A \sin\varphi_B,
-\]
-which gives the CHSH value $\sqrt2\,(1 + \sin 2\theta)$ of Section~\ref{sec:pair} for the paper's observables. The argument for $|\Phi^+\rangle$, with Bob's vectors scaled by $1$ along the first axis and by $\sin 2\theta$ along the second, bounds the CHSH value by $2\sqrt{1 + \sin^2 2\theta}$, and other observables reach that bound; it exceeds $\sqrt2\,(1 + \sin 2\theta)$ except at $\theta = \pi/4$. On its own, Alice's qubit gives $+1$ with probability $\cos^2\theta$ for $Z$ and $1/2$ for $X$, and Bob's gives $+1$ with probability $\frac12(1 + \cos 2\theta/\sqrt2)$ for either of his observables. At $\theta = \pi/8$ these are $\val{partial/AliceA0}$, $\val{partial/AliceA1}$ and $\val{partial/Bob}$, the probabilities that the run of Section~\ref{sec:quantum-ns} matches. Its table also has two cells at $0$: after Alice's $X$ gives $\pm1$, Bob's qubit is left at $\pm 22.5^\circ$, exactly the direction for $+1$ of \tB0 or of \tB1, so there Bob answers \hs|Plus| for sure.
-
-\begin{figure}[htbp]
+\begin{figure}[tbp]
 \centering
 {\small\renewcommand{\arraystretch}{1.14}%
 \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}l l l@{}}
@@ -209,3 +203,9 @@ correlator & $\langle\psi|A \otimes B|\psi\rangle$ & \vfn{correlation}\\
 \caption{The notions of this appendix, and their names in the code of Section~\ref{sec:quantum}.}
 \label{fig:dictionary}
 \end{figure}
+
+\paragraph{Correlations of less entangled pairs.} For $|\psi_\theta\rangle$, the averages of $Z \otimes Z$, $X \otimes X$, $Z \otimes X$ and $X \otimes Z$ are $1$, $\sin 2\theta$, $0$ and $0$, so
+\[
+  E = \cos\varphi_A \cos\varphi_B + \sin 2\theta\, \sin\varphi_A \sin\varphi_B,
+\]
+which gives the CHSH value $\sqrt2\,(1 + \sin 2\theta)$ of Section~\ref{sec:pair} for the paper's observables. The argument for $|\Phi^+\rangle$, with Bob's vectors scaled by $1$ along the first axis and by $\sin 2\theta$ along the second, bounds the CHSH value by $2\sqrt{1 + \sin^2 2\theta}$, and other observables reach that bound; it exceeds $\sqrt2\,(1 + \sin 2\theta)$ except at $\theta = \pi/4$. On its own, Alice's qubit gives $+1$ with probability $\cos^2\theta$ for $Z$ and $1/2$ for $X$, and Bob's gives $+1$ with probability $\frac12(1 + \cos 2\theta/\sqrt2)$ for either of his observables. At $\theta = \pi/8$ these are $\val{partial/AliceA0}$, $\val{partial/AliceA1}$ and $\val{partial/Bob}$, the probabilities that the run of Section~\ref{sec:quantum-ns} matches. Its table also has two cells at $0$: after Alice's $X$ gives $\pm1$, Bob's qubit is left at $\pm 22.5^\circ$, exactly the direction for $+1$ of \tB0 or of \tB1, so there Bob answers \hs|Plus| for sure.

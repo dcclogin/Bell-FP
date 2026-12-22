@@ -38,12 +38,19 @@
 \newcommand{\jfpversion}{}
 \input{\shareddir preamble-packages}
 
-% the code: its size and column width, and the font of the code written out
-% in the table at the end of the appendix. The class sets the text in Times
-% (newtx), and the code in Latin Modern Mono, whose characters are 0.525 em
-% wide; at 8 pt a line of the code has room for 83 of them.
+% the code: its font, size and column width, and the font of the code
+% written out in the table at the end of the appendix. The class sets the
+% text in Times (newtx). The code is in Inconsolata, from the inconsolata
+% package of TeX Live, loaded by file name. Its stylistic set 3 gives the
+% straight quote, and without the TeX ligatures that newtx asks of every
+% font, ' and ` stay the characters of the code. It has no italic, so
+% code in an italic heading stays upright. Its characters are 0.5 em wide;
+% at 8 pt a line of the code has room for 88 of them.
+\setmonofont{Inconsolatazi4}[Extension=.otf, UprightFont=*-Regular,
+  BoldFont=*-Bold, ItalicFont=*-Regular, BoldItalicFont=*-Bold,
+  StylisticSet=3, Ligatures=TeXOff]
 \newcommand{\codesize}{\fontsize{8}{9.6}\selectfont}
-\newcommand{\codebasewidth}{0.525em}
+\newcommand{\codebasewidth}{0.5em}
 \newcommand{\outputfont}{\ttfamily}
 
 \input{\shareddir preamble-macros}

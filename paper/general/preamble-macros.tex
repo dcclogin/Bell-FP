@@ -14,6 +14,15 @@
 % Operators in colour. The multi-character ones come last, so that they win
 % over their single characters and Ioskeley Mono can set them as ligatures.
 \newcommand{\opc}[1]{{\color{HsOperator}#1}}
+% Straight quotes in the code: upquote sets ' and ` as \textquotesingle and
+% \textasciigrave, which take the font's glyphs without its OpenType
+% features. The JFP version's Inconsolata draws the straight quote only with
+% its stylistic set 3, so there the code keeps the characters themselves.
+\ifdefined\jfpversion
+  \lstdefinestyle{haskquotes}{upquote=false}
+\else
+  \lstdefinestyle{haskquotes}{upquote=true}
+\fi
 \lstdefinestyle{hask}{
   language=Hask,
   basicstyle=\ttfamily\codesize,
@@ -23,7 +32,7 @@
   stringstyle=\color{HsString},
   commentstyle=\color{HsComment}\itshape,
   columns=fixed, basewidth=\codebasewidth,
-  keepspaces=true, showstringspaces=false, upquote=true,
+  keepspaces=true, showstringspaces=false, style=haskquotes,
   frame=leftline, framerule=1.2pt, rulecolor=\color{BlockTeal},
   xleftmargin=12pt, framexleftmargin=7pt,
   aboveskip=4pt, belowskip=4pt,

@@ -26,6 +26,14 @@
     \expandafter{\expandafter\@fb@secFB\subsection}}
   \makeatother
 \fi
+% A barrier ends the page when the page being built holds a figure at its
+% foot. TeX may not yet have seen that this page is full, and the barrier
+% would then end the next page after the few lines carried over to it. A
+% breakpoint before the barrier lets TeX finish the full page first.
+\makeatletter
+\let\bf@FloatBarrier\FloatBarrier
+\renewcommand{\FloatBarrier}{\par\addpenalty\z@\bf@FloatBarrier}
+\makeatother
 \setlength{\emergencystretch}{1.5em}
 % room for the large figures at the top of a page
 \renewcommand{\topfraction}{0.85}
