@@ -1,4 +1,4 @@
-# The Bell Experiment, Monadically: the code
+# The Bell experiment, monadically: the code
 
 Chenchao Ding and Amr Sabry, Indiana University
 

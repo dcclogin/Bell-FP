@@ -4,7 +4,7 @@ name:           bell-fp
 version:        0.1.0.0
 synopsis:       The Bell experiment, monadically
 description:
-  The code of the paper "The Bell Experiment, Monadically": the
+  The code of the paper "The Bell experiment, monadically": the
   two-party Bell (CHSH) experiment as a Haskell program in two layers
   of effects. The boxes of a trial compute in one monad, the experiment
   that schedules and repeats trials in another, and a membrane runs the
