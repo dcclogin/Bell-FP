@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell Test Bench</title>
+<meta name="claude:search" content="An interactive bench for the CHSH Bell experiment of the paper The Bell Experiment, Monadically. Pick a model (local hidden variables, quantum boxes, PR boxes, hidden states), a scheduler and a sampler, and watch each trial pass from the experiment layer through a glass membrane to the two boxes and back into one table. The page reads the CHSH value and the no-signaling verdict off that table, draws the table as a bundle diagram with its global sections, and shows the Haskell code that runs. Light ivory page with frosted glass panels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<div class="app">
+
+  <header class="bar glass">
+    <div class="brand">
+      <span class="glyph" aria-hidden="true"><i></i><i></i></span>
+      <h1>Bell Test Bench</h1>
+      <span class="brand-sub">The Bell Experiment, Monadically</span>
+    </div>
+    <nav class="bar-links">
+      <button class="btn" id="runs-btn" type="button" aria-haspopup="true" aria-expanded="false">
+        Runs of the paper
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+      <a class="link" href="https://arxiv.org/abs/2611.26777">Paper</a>
+      <a class="link" href="https://github.com/dcclogin/Bell-FP">Code</a>
+    </nav>
+  </header>
+
+  <nav class="rail glass" id="rail" aria-label="Models"></nav>
+
+  <main class="main">
+
+    <section class="bench glass" aria-label="The experiment">
+      <div class="bench-head">
+        <h2 id="model-name">Quantum boxes</h2>
+        <div class="props" id="props" role="group" aria-label="Properties of this run"></div>
+      </div>
+
+      <div class="stage-wrap" id="stage-wrap">
+        <div class="stage" id="stage">
+          <div class="layer l-exp"></div>
+          <div class="layer l-trial"></div>
+          <svg class="wires" id="wires" viewBox="0 0 920 476" aria-hidden="true"></svg>
+          <div class="under" id="under"></div>
+
+          <div class="tag" style="left:24px;top:14px"><b>experiment</b><code id="tag-exp">Exp IO</code></div>
+
+          <div class="node step" id="n-step"><span>step</span><b id="step-num">0</b></div>
+
+          <div class="node card sched" id="n-sched">
+            <span class="eyebrow">scheduler</span>
+            <div class="card-row">
+              <div class="grid2" id="ctx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="seg" id="sched-seg" role="group" aria-label="Scheduler">
+                <button type="button" data-v="fixed">fixed</button>
+                <button type="button" data-v="random">random</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="node card samp" id="n-samp">
+            <span class="eyebrow" id="samp-label">sampler</span>
+            <div class="card-row">
+              <div class="grid4" id="lam-grid" aria-hidden="true"></div>
+              <button class="select" id="samp-btn" type="button" aria-haspopup="true">
+                <code id="samp-name">uniformAll</code>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="node page" id="n-page">
+            <span class="eyebrow">page</span>
+            <div class="page-slots" id="page-slots"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="pane" id="pane">
+            <div class="tag pane-tag"><b>membrane</b><code id="tag-mem">runTrialQuantum</code></div>
+            <button class="gate" id="gate" type="button" role="switch" aria-checked="true" hidden>
+              <span>step</span><i></i>
+            </button>
+          </div>
+
+          <div class="tag" style="left:24px;top:447px"><b>trial</b><code id="tag-trial">Quantum</code></div>
+
+          <div class="node box box-a" id="box-a">
+            <div class="box-top"><span class="who"><i></i>Alice</span><span class="ord" id="ord-a">1</span></div>
+            <div class="box-mid"><span class="slot" id="slot-a"></span><code class="op" id="op-a"></code></div>
+            <div class="box-out"><span class="pbar" id="pbar-a"><i></i><b></b></span><span class="oslot" id="out-a"></span></div>
+          </div>
+
+          <div class="node medium" id="medium"></div>
+
+          <div class="node box box-b" id="box-b">
+            <div class="box-top"><span class="who"><i></i>Bob</span><span class="ord" id="ord-b">2</span></div>
+            <div class="box-mid"><span class="slot" id="slot-b"></span><code class="op" id="op-b"></code></div>
+            <div class="box-out"><span class="pbar" id="pbar-b"><i></i><b></b></span><span class="oslot" id="out-b"></span></div>
+          </div>
+
+          <button class="order" id="order" type="button" hidden>
+            <span id="order-text">Alice first</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h9M9.5 3.5L12 6 9.5 8.5M13 10H4M6.5 7.5L4 10l2.5 2.5"/></svg>
+          </button>
+
+          <div class="over" id="over"></div>
+        </div>
+      </div>
+
+      <div class="caption" id="caption" aria-live="off">&nbsp;</div>
+
+      <div class="transport" id="transport">
+        <div class="t-group">
+          <button class="icon primary" id="play" type="button" aria-label="Play">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M5 3.5v9l7.5-4.5z"/><path class="i-pause" d="M4.5 3.5h2.5v9H4.5zM9 3.5h2.5v9H9z"/></svg>
+          </button>
+          <button class="icon" id="beat" type="button" aria-label="Next beat" title="Next beat  (→)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="stroke" style="stroke-width:1.9" d="M6 3.6l4.6 4.4L6 12.4"/></svg>
+          </button>
+          <button class="icon" id="step" type="button" aria-label="One trial" title="One trial  (shift →)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5v9l6-4.5zM10.6 3.5h1.9v9h-1.9z"/></svg>
+          </button>
+          <button class="icon" id="reset" type="button" aria-label="Start over" title="Start over">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="stroke" d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M3 2.6v2.6h2.6"/></svg>
+          </button>
+        </div>
+        <label class="t-group speed">
+          <span class="eyebrow">speed</span>
+          <span class="speed-track">
+            <input type="range" id="speed" min="0" max="100" step="1" value="30" aria-label="Speed">
+            <span class="speed-zones" aria-hidden="true"><i>beat by beat</i><i>trial by trial</i><i>in batches</i></span>
+          </span>
+          <output id="speed-out" for="speed">fast</output>
+        </label>
+        <div class="t-group">
+          <span class="eyebrow">trials</span>
+          <div class="seg" id="n-seg" role="group" aria-label="Trials">
+            <button type="button" data-v="400">400</button>
+            <button type="button" data-v="8000">8,000</button>
+            <button type="button" data-v="80000">80,000</button>
+          </div>
+        </div>
+        <label class="t-group" id="seed-group">
+          <span class="eyebrow">seed</span>
+          <input type="number" id="seed" min="0" max="999999" step="1" value="5" inputmode="numeric">
+        </label>
+        <span class="t-note" id="exact-note" hidden>no randomness: the run is exact</span>
+      </div>
+    </section>
+
+    <aside class="record glass" aria-label="The record of the run">
+      <div class="rec-head">
+        <span class="eyebrow">one run, one table</span>
+        <span class="count" id="prog-text">0 / 80,000</span>
+      </div>
+      <div class="prog"><i id="prog-bar"></i></div>
+
+      <div class="chsh">
+        <span class="chsh-label">CHSH</span>
+        <span class="chsh-num" id="chsh-num">0.000</span>
+      </div>
+      <svg class="gauge" id="gauge" viewBox="0 0 340 46" role="img" aria-label="CHSH value on a scale from minus 4 to 4"></svg>
+
+      <div class="tbl" id="tbl" role="table" aria-label="Empirical model"></div>
+      <div class="sumline">CHSH = E<sub>00</sub> + E<sub>01</sub> + E<sub>10</sub> − E<sub>11</sub></div>
+
+      <div class="ns-head">
+        <span class="eyebrow">no-signaling</span>
+        <span class="verdicts">
+          <span class="verdict" id="v-run"><i></i>in the run</span>
+          <span class="verdict" id="v-sep"><i></i>separate check</span>
+        </span>
+      </div>
+      <div class="ns" id="ns"></div>
+      <div class="ns-legend"><span><i class="mk dot"></i><i class="mk ring"></i>P(+) in the run's two contexts</span><span><i class="mk dia"></i>separate check</span></div>
+
+      <div class="paper-note" id="paper-note" hidden></div>
+    </aside>
+
+    <section class="bundle" id="bundle" aria-label="The table as a bundle">
+      <div class="bn-main glass">
+        <div class="bn-head">
+          <span class="eyebrow">the table as a bundle</span>
+          <span class="bn-nowline" id="bn-now" aria-hidden="true"></span>
+        </div>
+        <svg class="bn-svg" id="bundle-svg" role="img" aria-label="Bundle diagram: a fiber with the outcomes plus and minus over each of the four settings, and a line for each joint outcome of a context, as thick as its share"></svg>
+        <div class="caption bn-cap" id="bn-cap" aria-live="off">&nbsp;</div>
+      </div>
+      <div class="bn-side glass">
+        <div class="bn-row">
+          <span class="eyebrow">global sections</span>
+          <span class="count" id="bn-count">— / 16</span>
+        </div>
+        <div class="gs-grid" id="gs-grid" aria-hidden="true"></div>
+        <p class="bn-say" id="bn-say" aria-live="off"></p>
+        <span class="verdict" id="bn-glue"><i></i><span id="bn-glue-text">glues</span></span>
+        <ul class="bn-legend">
+          <li><svg viewBox="0 0 30 12"><line x1="2" y1="9" x2="28" y2="3" stroke-width="4.5"/><line x1="2" y1="3" x2="28" y2="9" stroke-width="1"/></svg>a section, as thick as its share</li>
+          <li><svg viewBox="0 0 30 12"><path class="h" d="M15 1A5 5 0 0 0 15 11Z"/><path class="h" d="M15 1A5 5 0 0 1 15 11Z" transform="translate(1.5 0)"/></svg>a setting’s shares in its two contexts</li>
+          <li class="lg-lam"><svg viewBox="0 0 30 12"><path class="l" d="M3 3L11 9L19 9L27 3"/></svg>λ, a global section</li>
+          <li class="lg-write"><svg viewBox="0 0 30 12"><path class="g" d="M3 3L11 9L19 9L27 3"/></svg>λ before a box rewrote it</li>
+          <li class="lg-signal"><svg viewBox="0 0 30 12"><path class="s" d="M3 6L27 6"/></svg>Alice’s setting, on its way to Bob’s box</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <section class="code" id="code" aria-label="The code that runs"></section>
+
+</div>
+
+<div class="menu glass-float" id="menu" hidden></div>
+<div class="tip glass-float" id="tip" hidden></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script src="engine.js"></script>
+<script src="presets.js"></script>
+<script src="code.js"></script>
+<script src="paper.js"></script>
+<script src="bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

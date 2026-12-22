@@ -1,0 +1,12 @@
+.stack-work/
+.DS_Store
+dist-newstyle/
+dist/
+*~
+# TeX and GHC build products
+*.log
+*.blg
+*.aux
+*.xdv
+*.hi
+*.o

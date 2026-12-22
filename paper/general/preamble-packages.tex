@@ -1,0 +1,59 @@
+%% The packages, layout parameters and colours shared by paper-submission.tex
+%% and ../jfp/paper-submission-jfp.tex.
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{etoolbox}  % \patchcmd, for the page breaks before listings
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{pifont}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit}
+\usepackage{enumitem}
+% floats stay in their sections. The class jfp-epi forbids redefining
+% \section, so the JFP version (which defines \jfpversion) loads placeins
+% without that option, and jfpify.py puts a \FloatBarrier before each section.
+\ifdefined\jfpversion\usepackage{placeins}\else\usepackage[section]{placeins}\fi
+\setlength{\emergencystretch}{1.5em}
+% room for the large figures at the top of a page
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}
+% a little less air around the figures, and no single line of a paragraph
+% left alone at the top or the bottom of a page
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\widowpenalty=10000 \clubpenalty=10000
+
+%% Colours of the headings and the pictures
+\definecolor{Navy}{HTML}{1F3C6F}
+\definecolor{AlertRed}{HTML}{D8433A}
+\definecolor{BlockRed}{HTML}{E76B67}
+\definecolor{BlockRedBody}{HTML}{FCEEED}
+\definecolor{BlockTeal}{HTML}{66B2A5}
+\definecolor{BlockTealBody}{HTML}{EBF5F2}
+\definecolor{BlockBlue}{HTML}{196183}
+\definecolor{BlockBlueBody}{HTML}{EDF0F7}
+\definecolor{TextGray}{HTML}{868686}
+\definecolor{PortFill}{HTML}{EDF0F7}
+\definecolor{FBoxFill}{HTML}{FBE3E3}   % Alice's box
+\definecolor{GBoxFill}{HTML}{DCD9F4}   % Bob's box
+
+%% Code colours
+\definecolor{HsKeyword}{HTML}{A626A4}   % keywords: purple, bold
+\definecolor{HsType}{HTML}{B45309}      % types, classes, constructors: amber
+\definecolor{HsFunction}{HTML}{2563EB}  % functions: blue
+\definecolor{HsOperator}{HTML}{0E7490}  % operators: cyan
+\definecolor{HsString}{HTML}{15803D}    % strings: green
+\definecolor{HsComment}{HTML}{8B8B93}   % comments: grey, italic
+
+%% Colours of the architecture: one per layer and per flow
+\definecolor{CExp}{HTML}{1D4ED8}     % the experiment layer, Exp e, the step i
+\definecolor{CMem}{HTML}{0F766E}     % the membrane, RunTrial e t
+\definecolor{CTrial}{HTML}{A21CAF}   % the trial layer, TrialModel t
+\definecolor{CSet}{HTML}{C2410C}     % the settings (a_i, b_i)
+\definecolor{CLam}{HTML}{15803D}     % the strategy lambda_i
+\definecolor{CRes}{HTML}{D8433A}     % the answers (x_i, y_i)
+

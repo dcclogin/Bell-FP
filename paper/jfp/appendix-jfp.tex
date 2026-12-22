@@ -1,0 +1,207 @@
+% written by jfpify.py from appendix.tex; do not edit
+\FloatBarrier
+\section{Quantum mechanics from scratch}\label{app:quantum}
+
+This appendix introduces the quantum mechanics that Section~\ref{sec:quantum} uses, assuming none: one qubit and its measurements (Sections~\ref{app:qubit} and~\ref{app:measure}), two qubits and entanglement (Section~\ref{app:pair}), and the correlations that the CHSH value combines (Section~\ref{app:chsh}). It needs only vectors and matrices, and it keeps to real numbers, which suffice for every state and measurement in this paper.\footnote{In general, amplitudes are complex numbers, an observable is a Hermitian matrix, and a probability is the squared absolute value of an amplitude. With real numbers these become what we use here: real amplitudes, symmetric matrices and squares.} Figure~\ref{fig:dictionary}, at the end, lists each notion with its name in the code. A textbook such as \citet{NielsenChuang2010} goes much further.
+
+%% ---------------------------------------------------------------------
+\subsection{One qubit}\label{app:qubit}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.42\linewidth}
+\centering
+\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[bell, >={Stealth[length=1.8mm]}]
+  \def\R{1.6}
+  \coordinate (O) at (0,0);
+  \draw[black!18] (O) circle (\R);
+  \draw[black!35] (-1.95,0) -- (1.95,0);
+  \draw[black!35] (0,-1.95) -- (0,1.95);
+  % the basis |0>, |1>
+  \draw[->, Navy, line width=0.9pt] (O) -- (\R,0);
+  \node[Navy, anchor=north west, inner sep=1.5pt] at (\R,0) {$|0\rangle$};
+  \draw[->, Navy, line width=0.9pt] (O) -- (0,\R);
+  \node[Navy, anchor=south east, inner sep=1.5pt] at (0,\R) {$|1\rangle$};
+  % the basis |+>, |->
+  \draw[->, BlockTeal, line width=0.9pt] (O) -- (45:\R);
+  \node[BlockTeal, anchor=south west, inner sep=1pt] at (45:\R) {$|{+}\rangle$};
+  \draw[->, BlockTeal, line width=0.9pt] (O) -- (-45:\R);
+  \node[BlockTeal, anchor=north west, inner sep=1pt] at (-45:\R) {$|{-}\rangle$};
+  % a state, and its two amplitudes
+  \coordinate (psi) at (60:\R);
+  \draw[densely dashed, AlertRed!70] (psi) -- (psi |- O);
+  \draw[densely dashed, AlertRed!70] (psi) -- (O |- psi);
+  \draw[->, AlertRed, line width=1.1pt] (O) -- (psi);
+  \node[AlertRed, anchor=south, inner sep=2pt] at (psi) {$|\psi\rangle$};
+  \node[AlertRed, anchor=north, font=\footnotesize, inner sep=2pt] at ($(O)!0.5!(psi |- O)$) {$\alpha$};
+  \node[AlertRed, anchor=east, font=\footnotesize, inner sep=2pt] at ($(O)!0.5!(O |- psi)$) {$\beta$};
+\end{tikzpicture}\end{adjustbox}
+\caption{A state $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, and the two measurements $Z$ (along $|0\rangle$ and $|1\rangle$) and $X$ (along $|{+}\rangle$ and $|{-}\rangle$).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.55\linewidth}
+\centering
+\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[bell, >={Stealth[length=1.8mm]}]
+  \def\R{1.6}
+  \coordinate (O) at (0,0);
+  \draw[black!18] (O) circle (\R);
+  \draw[black!35] (-1.95,0) -- (1.95,0);
+  \draw[black!35] (0,-1.95) -- (0,1.95);
+  \draw[->, AlertRed, line width=1.1pt] (O) -- (0:\R);
+  \node[AlertRed, anchor=west, inner sep=2pt] at (0:\R) {\tA0: $Z$, at $0^\circ$};
+  \draw[->, AlertRed, line width=1.1pt] (O) -- (45:\R);
+  \node[AlertRed, anchor=south west, inner sep=1pt] at (45:\R) {\tA1: $X$, at $45^\circ$};
+  \draw[->, CExp, line width=1.1pt] (O) -- (22.5:\R);
+  \node[CExp, anchor=west, inner sep=2pt] at (22.5:\R) {\tB0: $(Z{+}X)/\sqrt2$, at $22.5^\circ$};
+  \draw[->, CExp, line width=1.1pt] (O) -- (-22.5:\R);
+  \node[CExp, anchor=west, inner sep=2pt] at (-22.5:\R) {\tB1: $(Z{-}X)/\sqrt2$, at $-22.5^\circ$};
+\end{tikzpicture}\end{adjustbox}
+\caption{The four measurements of Section~\ref{sec:qubits}, each drawn as its direction for $+1$; the direction for $-1$ is perpendicular to it.}
+\end{subfigure}
+\caption{A qubit with real amplitudes, drawn in the plane.}
+\label{fig:qubit}
+\end{figure}
+
+A bit is $0$ or $1$. A \emph{qubit} has a \emph{state}: a vector of two real numbers, its \emph{amplitudes}, whose squares add up to $1$,
+\[
+  |\psi\rangle = \alpha|0\rangle + \beta|1\rangle = [\alpha, \beta], \qquad \alpha^2 + \beta^2 = 1,
+\]
+where $|0\rangle = [1, 0]$ and $|1\rangle = [0, 1]$ are its two \emph{basis states}. The bracket $|\cdot\rangle$, a \emph{ket}, just marks a vector; the notation is Dirac's. A state is thus a unit vector in the plane (Figure~\ref{fig:qubit}a). Flipping the sign of the whole vector changes nothing: $-|\psi\rangle$ is the same state as $|\psi\rangle$, because every probability below is the square of an amplitude. Flipping the sign of one amplitude does change the state, as $|{+}\rangle$ and $|{-}\rangle$ below show. So a state is a line through the origin, which we call a \emph{direction}.
+
+\emph{Measuring} a qubit gives one of two outcomes, at random. Measured in its basis, a qubit in the state $|\psi\rangle$ gives $0$ with probability $\alpha^2$ and $1$ with probability $\beta^2$, and afterwards it is in the basis state that was found: measuring it again in the same way gives the same outcome. The state fixes only the probabilities. A state with both amplitudes nonzero is a \emph{superposition} of $|0\rangle$ and $|1\rangle$. For example, each of
+\[
+  |{+}\rangle = \frac{|0\rangle + |1\rangle}{\sqrt2}, \qquad |{-}\rangle = \frac{|0\rangle - |1\rangle}{\sqrt2}
+\]
+gives $0$ and $1$ with probability $1/2$. They are nevertheless different states, and the measurement $X$ of Section~\ref{app:measure} tells them apart with certainty: a qubit is not a biased coin.
+
+Two vectors have an \emph{inner product}, $\langle u|v\rangle = u_0 v_0 + u_1 v_1$, written \hs!u <| v! in the code. The length of $|v\rangle$ is $\sqrt{\langle v|v\rangle}$, two vectors are perpendicular when their inner product is $0$, and the amplitude $\alpha$ of $|\psi\rangle$ is $\langle 0|\psi\rangle$, its component along $|0\rangle$.
+
+%% ---------------------------------------------------------------------
+\subsection{Measurements: Observables and projectors}\label{app:measure}
+
+Measuring in the basis $|0\rangle$, $|1\rangle$ is one measurement among many. Any two perpendicular unit vectors $|v_+\rangle$ and $|v_-\rangle$ define one, with the outcomes $+1$ and $-1$, by the same rule. Write the state in terms of them, $|\psi\rangle = c_+|v_+\rangle + c_-|v_-\rangle$: the outcome is $+1$ with probability $c_+^2$ and $-1$ with probability $c_-^2$, and afterwards the qubit is in $|v_+\rangle$ or $|v_-\rangle$ accordingly. Figure~\ref{fig:qubit}a shows two such pairs, $|0\rangle$, $|1\rangle$ and $|{+}\rangle$, $|{-}\rangle$.
+
+\paragraph{Observables.} Physics names a measurement by a matrix, its \emph{observable}. An \emph{eigenvector} of a matrix $O$ is a nonzero vector that $O$ only scales, $O|v\rangle = \mu|v\rangle$, and $\mu$ is its \emph{eigenvalue}. The observable of the measurement above is the matrix with the eigenvectors $|v_+\rangle$ and $|v_-\rangle$, and the eigenvalues $+1$ and $-1$: the outcomes are its eigenvalues. Measuring in the basis $|0\rangle$, $|1\rangle$, with $+1$ for $0$ and $-1$ for $1$, is the observable $Z$, and measuring along $|{+}\rangle$ and $|{-}\rangle$ is $X$, two of the \emph{Pauli matrices}:
+\begin{gather*}
+  Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \quad Z|0\rangle = |0\rangle, \quad Z|1\rangle = -|1\rangle; \\
+  X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \quad X|{+}\rangle = |{+}\rangle, \quad X|{-}\rangle = -|{-}\rangle.
+\end{gather*}
+In the code, the outcomes $+1$ and $-1$ are \hs|Plus| and \hs|Minus|. The observable $-O$ is the same measurement as $O$, with the outcomes swapped. Every measurement in this paper has the form
+\[
+  \cos\varphi\, Z + \sin\varphi\, X
+\]
+for an angle $\varphi$. Its eigenvector for $+1$ is the direction at half that angle, $[\cos\frac\varphi2, \sin\frac\varphi2]$, and its eigenvector for $-1$ is the perpendicular direction. Written out, the matrix is $\bigl(\begin{smallmatrix} \cos\varphi & \sin\varphi \\ \sin\varphi & -\cos\varphi \end{smallmatrix}\bigr)$: the reflection of the plane in the line at angle $\varphi/2$, which leaves that line fixed (eigenvalue $+1$) and turns the perpendicular line around ($-1$). We name an observable by $\varphi$, and give its directions, at $\varphi/2$, in degrees. $Z$ is the case $\varphi = 0$ and points along $|0\rangle$; $X$ is $\varphi = \pi/2$ and points along $|{+}\rangle$, at $45^\circ$. Bob's observables in Section~\ref{sec:qubits}, $(Z \pm X)/\sqrt2$, are $\varphi = \pm\pi/4$ and point at $\pm 22.5^\circ$ (Figure~\ref{fig:qubit}b).\footnote{In the experiments with photons of Section~\ref{sec:intro}, such a measurement is a polarizer turned by the angle $\varphi/2$.}
+
+\paragraph{Projectors and the Born rule.} The part of $|\psi\rangle$ along $|v_+\rangle$ is $c_+|v_+\rangle$. The matrix that keeps this part and drops the other is the \emph{projector} $P_+ = (I + O)/2$, where $I$ is the identity matrix, and $P_- = (I - O)/2$ keeps the other part:
+\[
+  P_+|\psi\rangle = c_+|v_+\rangle, \qquad P_-|\psi\rangle = c_-|v_-\rangle, \qquad P_+ + P_- = I.
+\]
+(Indeed $(I + O)/2$ maps $|v_+\rangle$ to $|v_+\rangle$, and $|v_-\rangle$ to $0$.) The probability of an outcome is the squared length of the part that its projector $P$ keeps, and the state that the outcome leaves is that part, divided by its length:
+\[
+  \langle\psi|P|\psi\rangle = c^2, \qquad \frac{P|\psi\rangle}{\sqrt{\langle\psi|P|\psi\rangle}},
+\]
+where $c$ is $c_+$ or $c_-$. Here $\langle\psi|P|\psi\rangle$ is the inner product of $|\psi\rangle$ with $P|\psi\rangle$, which is $c^2$ because $|v_+\rangle$ and $|v_-\rangle$ are perpendicular. The first formula is the \emph{Born rule}, and the second the rule for the state after a measurement; Section~\ref{sec:qubits} calls both the Born rule, and \hs|probability| and \hs|collapse| compute them. An outcome with $c = 0$ never occurs, and leaves no state. The state that an outcome leaves matters only to a later measurement of the same qubit, or of the same pair; for a measurement that nothing follows, only the probability matters. That is why the local responses of Section~\ref{sec:override} can leave the state alone: on its own, a box is followed by nothing. Whether the collapse is written there or in \hs|nonlocalA| and \hs|nonlocalB| changes no run (Section~\ref{sec:override}).
+
+\paragraph{An example.} Measure $|0\rangle$ with $X$. Since $|0\rangle = (|{+}\rangle + |{-}\rangle)/\sqrt2$, the outcome is $+1$ or $-1$ with probability $1/2$ each, and the qubit is left in $|{+}\rangle$ or in $|{-}\rangle$. Measuring $Z$ now gives $+1$ or $-1$ with probability $1/2$ each, although before the measurement of $X$ it would have given $+1$ for sure. A state makes some measurements certain and leaves others to chance, and a measurement changes it.
+
+\paragraph{Averages.} The average outcome, $(+1)\langle\psi|P_+|\psi\rangle + (-1)\langle\psi|P_-|\psi\rangle$, is $\langle\psi|O|\psi\rangle$, since $P_+ - P_- = O$. For $|0\rangle$ it is $1$ with $Z$, and $0$ with $X$.
+
+%% ---------------------------------------------------------------------
+\subsection{Two qubits and entanglement}\label{app:pair}
+
+Two bits have four values, $00$, $01$, $10$ and $11$, and a state of two qubits has an amplitude for each:
+\[
+  |\psi\rangle = \psi_{00}|00\rangle + \psi_{01}|01\rangle + \psi_{10}|10\rangle + \psi_{11}|11\rangle = [\psi_{00}, \psi_{01}, \psi_{10}, \psi_{11}],
+\]
+with squares that add up to $1$. The first digit belongs to Alice's qubit, and the second to Bob's. Measured in their basis, the two qubits give $jk$ with probability $\psi_{jk}^2$. In the code, a state of the pair is this list of four numbers, a \hs|Vector|.
+
+\paragraph{Product states.} If Alice's qubit is in the state $|u\rangle = [u_0, u_1]$ and Bob's, independently, in $|v\rangle = [v_0, v_1]$, the pair is in their \emph{tensor product}
+\[
+  |u\rangle \otimes |v\rangle = [u_0 v_0,\ u_0 v_1,\ u_1 v_0,\ u_1 v_1].
+\]
+Each amplitude is a product, so each probability is one too, $u_j^2\, v_k^2$: the two outcomes are independent. For example, $|00\rangle = |0\rangle \otimes |0\rangle$, and $|{+}{+}\rangle = |{+}\rangle \otimes |{+}\rangle = \frac12[1, 1, 1, 1]$.
+
+\paragraph{Entangled states.} A state of the pair that is not a tensor product is \emph{entangled}. The state $|\Phi^+\rangle$ of Section~\ref{sec:pair},
+\[
+  |\Phi^+\rangle = \frac{|00\rangle + |11\rangle}{\sqrt2} = \frac{1}{\sqrt2}\,[1, 0, 0, 1],
+\]
+is one. A product with $u_0 v_0 \neq 0$ and $u_1 v_1 \neq 0$ has $u_0 \neq 0$ and $v_1 \neq 0$, so also $u_0 v_1 \neq 0$; but the second amplitude of $|\Phi^+\rangle$ is $0$. Neither qubit of $|\Phi^+\rangle$ has a state vector of its own: as we show below, each gives each outcome with probability $1/2$ whatever is measured, and no unit vector $|u\rangle$ does that, since measuring along $|u\rangle$ itself gives $+1$ for sure. Only the pair has a state. Measured in their basis, its two qubits give $00$ or $11$, with probability $1/2$ each: their outcomes are always equal, and random.
+
+\paragraph{Operators on the pair.} A matrix that acts on the pair is four by four. The \emph{tensor product} $M \otimes N$ of two two-by-two matrices acts on each qubit of a product state, $(M \otimes N)(|u\rangle \otimes |v\rangle) = M|u\rangle \otimes N|v\rangle$, and is the four-by-four matrix of blocks
+\[
+  M \otimes N = \begin{pmatrix} m_{00}\, N & m_{01}\, N \\ m_{10}\, N & m_{11}\, N \end{pmatrix},
+\]
+which the code computes with the operator spelled \texttt{>{}<} and printed $\otimes$. A matrix $M \otimes I$ acts on Alice's qubit alone, and $I \otimes N$ on Bob's. For example, $Z \otimes I$ is the diagonal matrix with the entries $1, 1, -1, -1$: it maps $|jk\rangle$ to $\pm|jk\rangle$, with the sign set by Alice's digit $j$ alone. (Applying an observable to a state is not measuring it; a measurement uses the projectors.)
+
+\paragraph{Four rules of algebra.} Section~\ref{sec:override} computes with projectors on the pair by four rules.
+\begin{enumerate}[label=(\roman*)]
+\item A matrix moves across an inner product as its transpose, $\langle Mu|v\rangle = \langle u|M^{\mathsf T}v\rangle$; a \emph{symmetric} matrix, $M = M^{\mathsf T}$, moves unchanged. We write $\langle u|M|v\rangle$ for $\langle u|Mv\rangle$.
+\item Every observable $O = \cos\varphi\,Z + \sin\varphi\,X$ is symmetric, and $OO = I$: a reflection done twice. Hence its projectors are symmetric, $P_\pm P_\pm = P_\pm$, and $P_+ P_- = 0$.
+\item The tensor product is linear in each argument, $(A \otimes B)(C \otimes D) = AC \otimes BD$, and $(A \otimes B)^{\mathsf T} = A^{\mathsf T} \otimes B^{\mathsf T}$. So $P \otimes I$ and $I \otimes Q$ are symmetric projectors too, they commute, and their product is $P \otimes Q$.
+\item For a symmetric $P$ with $PP = P$, $\langle\psi|P|\psi\rangle = \langle P\psi|P\psi\rangle$, the squared length of $P|\psi\rangle$.
+\end{enumerate}
+By (iv), the rule of Section~\ref{app:measure} holds for every such projector, on one qubit or on the pair: an outcome has the squared length of the part that its projector keeps as its probability, and leaves that part, divided by its length.
+
+\paragraph{Measuring one qubit of a pair.} Alice measures her qubit with the projectors $P \otimes I$ of her observable, and Bob his with $I \otimes Q$. They are \hs|measA| and \hs|measB| in Section~\ref{sec:qubits}. For example, let Alice measure $Z$ on $|\Phi^+\rangle$. Her projector for $+1$ is $P_+ = (I + Z)/2$, the diagonal matrix with the entries $1, 0$, so $P_+ \otimes I$ has the entries $1, 1, 0, 0$. It keeps the part $\frac{1}{\sqrt2}[1, 0, 0, 0]$ of $|\Phi^+\rangle$: her outcome is $+1$ with probability $1/2$, and it leaves the pair in $|00\rangle$. Bob's qubit is now $|0\rangle$, and his own $Z$ gives $+1$ for sure. Her outcome $-1$ leaves $|11\rangle$ instead.
+
+In general, let $|d\rangle = [d_0, d_1]$ be the direction of Alice's outcome, so that its projector on her qubit maps $|u\rangle$ to $\langle d|u\rangle\,|d\rangle$. On the pair it keeps
+\[
+  (P_d \otimes I)\,|\psi\rangle = |d\rangle \otimes |w\rangle, \qquad w_k = d_0\,\psi_{0k} + d_1\,\psi_{1k},
+\]
+so her outcome has probability $\langle w|w\rangle$ and leaves Bob's qubit in $|w\rangle$, divided by its length. For $|\Phi^+\rangle$, $|w\rangle = |d\rangle/\sqrt2$: whatever Alice measures, each outcome has probability $1/2$. And her outcome leaves Bob's qubit in the direction that she found. (Equivalently, $|\Phi^+\rangle = (|d\rangle \otimes |d\rangle + |d_\perp\rangle \otimes |d_\perp\rangle)/\sqrt2$ for every direction $|d\rangle$ and its perpendicular $|d_\perp\rangle$, which needs real amplitudes.) This is the collapse of Section~\ref{sec:pair}, and the dependence that the joint response of the quantum boxes carries from \hs|nonlocalA| to \hs|nonlocalB| (Section~\ref{sec:override}).
+
+\paragraph{Less entangled pairs.} The states $|\psi_\theta\rangle = \cos\theta\,|00\rangle + \sin\theta\,|11\rangle$ of Section~\ref{sec:pair} run from the product state $|00\rangle$ at $\theta = 0$ to $|\Phi^+\rangle$ at $\theta = \pi/4$. In between, the two qubits still give equal outcomes when both are measured in their basis, but $0$ is more likely than $1$. Here $|w\rangle = [d_0\cos\theta, d_1\sin\theta]$: when Alice measures $Z$, Bob's qubit is left in her direction, but when she measures $X$, it is left at the angle $\pm\theta$, not along $|{\pm}\rangle$. Only at $\theta = \pi/4$ is every measurement of either qubit on its own a fair coin; that is why $|\Phi^+\rangle$ is called \emph{maximally} entangled.
+
+%% ---------------------------------------------------------------------
+\subsection{Correlations, the CHSH value and no-signaling}\label{app:chsh}
+
+\paragraph{Joint probabilities.} When Alice measures with the projectors $P_x$ and Bob with $Q_y$, the pair of outcomes $(x, y)$ has the probability
+\[
+  \langle\psi|P_x \otimes Q_y|\psi\rangle,
+\]
+whichever of them measures first. Section~\ref{sec:override} derives this from the rule of Section~\ref{app:measure}; there $P_x$ and $Q_y$ stand for the projectors on the pair, $P_x \otimes I$ and $I \otimes Q_y$, whose product is $P_x \otimes Q_y$. The average of the product $xy$, the correlator $E$ of Section~\ref{sec:intro}, follows as the average outcome of Section~\ref{app:measure} did:
+\[
+  E = \sum_{x, y} xy\, \langle\psi|P_x \otimes Q_y|\psi\rangle = \langle\psi|(P_+ - P_-) \otimes (Q_+ - Q_-)|\psi\rangle = \langle\psi|A \otimes B|\psi\rangle
+\]
+for Alice's observable $A$ and Bob's observable $B$. This is the formula of Section~\ref{sec:pair}, which \hs|correlation| computes.
+
+\paragraph{The CHSH value of $|\Phi^+\rangle$.} Let Alice measure along the direction at the angle $\varphi_A/2$, and Bob along the one at $\varphi_B/2$. Alice's outcome leaves Bob's qubit in the direction that she found, so his outcome agrees with hers with probability $\cos^2\frac{\varphi_A - \varphi_B}{2}$, the squared component of her direction along his. Hence
+\[
+  E = \cos^2\frac{\varphi_A - \varphi_B}{2} - \sin^2\frac{\varphi_A - \varphi_B}{2} = \cos(\varphi_A - \varphi_B).
+\]
+In the four contexts of Section~\ref{sec:qubits}, Alice measures along $0^\circ$ and $45^\circ$, and Bob along $22.5^\circ$ and $-22.5^\circ$ (Figure~\ref{fig:qubit}b). In three contexts their directions are $22.5^\circ$ apart, and the outcomes agree with probability $\cos^2 22.5^\circ \approx 0.854$; in \hs|(A1, B1)| they are $67.5^\circ$ apart, and agree with probability $\cos^2 67.5^\circ \approx 0.146$. These are close to the frequencies of agreement in the table of Section~\ref{sec:quantum-ns}. So $E$ is $1/\sqrt2$ in three contexts and $-1/\sqrt2$ in the fourth, and $\CHSH = 4/\sqrt2 = 2\sqrt2$. No other directions do better. Let $a_0, a_1, b_0, b_1$ be the unit vectors at the angles $\varphi$ of the four observables, so that $E = \cos(\varphi_A - \varphi_B)$ is the inner product of Alice's vector with Bob's. Regrouping as in Section~\ref{sec:intro}, $\CHSH = \langle a_0|b_0 + b_1\rangle + \langle a_1|b_0 - b_1\rangle$, which is at most the sum of the lengths of $b_0 + b_1$ and $b_0 - b_1$; their squared lengths add up to $4$, so the sum is at most $2\sqrt2$. By Tsirelson's theorem, no other quantum state or measurement does better either~\citep{Tsirelson1980}. The Bell table of Section~\ref{sec:belltable} measures along $0^\circ$ and $30^\circ$ for Alice, and $0^\circ$ and $-30^\circ$ for Bob: the directions are $0^\circ$, $30^\circ$, $30^\circ$ and $60^\circ$ apart, and the outcomes agree with probability $1$, $3/4$, $3/4$ and $1/4$.
+
+\paragraph{No-signaling.} Bob's outcome depends on Alice's outcome, and, given her outcome, on what she measured: after her $Z$ gives $+1$ his $Z$ is certain, and after her $X$ gives $+1$ it is a fair coin. Averaged over her outcome, which Bob does not see, his qubit is left in her direction or in the perpendicular one, with probability $1/2$ each. Whatever he measures, at an angle $\gamma$ to her direction, he then answers $+1$ with probability $\frac12\cos^2\gamma + \frac12\sin^2\gamma = \frac12$. In general, Alice's two projectors add up to the identity, so summing the joint probability over her outcome leaves
+\[
+  \sum_x \langle\psi|P_x \otimes Q_y|\psi\rangle = \langle\psi|I \otimes Q_y|\psi\rangle,
+\]
+in which her observable does not appear. This is the argument of Section~\ref{sec:override}.
+
+\paragraph{Correlations of less entangled pairs.} For $|\psi_\theta\rangle$, the averages of $Z \otimes Z$, $X \otimes X$, $Z \otimes X$ and $X \otimes Z$ are $1$, $\sin 2\theta$, $0$ and $0$, so
+\[
+  E = \cos\varphi_A \cos\varphi_B + \sin 2\theta\, \sin\varphi_A \sin\varphi_B,
+\]
+which gives the CHSH value $\sqrt2\,(1 + \sin 2\theta)$ of Section~\ref{sec:pair} for the paper's observables. The argument for $|\Phi^+\rangle$, with Bob's vectors scaled by $1$ along the first axis and by $\sin 2\theta$ along the second, bounds the CHSH value by $2\sqrt{1 + \sin^2 2\theta}$, and other observables reach that bound; it exceeds $\sqrt2\,(1 + \sin 2\theta)$ except at $\theta = \pi/4$. On its own, Alice's qubit gives $+1$ with probability $\cos^2\theta$ for $Z$ and $1/2$ for $X$, and Bob's gives $+1$ with probability $\frac12(1 + \cos 2\theta/\sqrt2)$ for either of his observables. At $\theta = \pi/8$ these are $\val{partial/AliceA0}$, $\val{partial/AliceA1}$ and $\val{partial/Bob}$, the probabilities that the run of Section~\ref{sec:quantum-ns} matches. Its table also has two cells at $0$: after Alice's $X$ gives $\pm1$, Bob's qubit is left at $\pm 22.5^\circ$, exactly the direction for $+1$ of \tB0 or of \tB1, so there Bob answers \hs|Plus| for sure.
+
+\begin{figure}[htbp]
+\centering
+{\small\renewcommand{\arraystretch}{1.14}%
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}l l l@{}}
+\toprule
+Notion & In mathematics & In the code (Section~\ref{sec:quantum})\\
+\midrule
+a state of the pair & $[\psi_{00}, \psi_{01}, \psi_{10}, \psi_{11}]$ & \vty{Vector}, \vfn{maximallyEntangled}, \vfn{entangled}\\
+inner product & $\langle u|v\rangle$ & {\outputfont u \opc{<|} v}\\
+a matrix applied to a vector & $M|v\rangle$ & {\outputfont m \opc{|>} v}\\
+tensor product & $M \otimes N$ & {\outputfont m \opc{$\otimes$} n}\\
+observables & $Z$, $X$, $(Z \pm X)/\sqrt2$ & \vfn{pauliZ}, \vfn{pauliX}, \vfn{observableA}, \vfn{observableB}\\
+projectors & $P_\pm = (I \pm O)/2$ & \vfn{projector}\\
+projectors on the pair & $P \otimes I$, $I \otimes Q$ & \vfn{measA}, \vfn{measB}\\
+probability of an outcome & $\langle\psi|P|\psi\rangle$ & \vfn{probability}\\
+the state that it leaves & $P|\psi\rangle / \sqrt{\langle\psi|P|\psi\rangle}$ & \vfn{collapse}\\
+an outcome, drawn & $+1$ with probability $p$ & \vfn{coin}\\
+correlator & $\langle\psi|A \otimes B|\psi\rangle$ & \vfn{correlation}\\
+\bottomrule
+\end{tabular}\end{adjustbox}}
+\caption{The notions of this appendix, and their names in the code of Section~\ref{sec:quantum}.}
+\label{fig:dictionary}
+\end{figure}

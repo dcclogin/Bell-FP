@@ -1,0 +1,5 @@
+-- The validation dumper, built against the package at the repository's
+-- top level without changing it. The pins keep the random numbers of the
+-- paper's build (paper/general/gen/cabal.project), which the page ports.
+packages: . ../../..
+constraints: random ==1.3.1, splitmix ==0.1.2

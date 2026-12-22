@@ -1,0 +1,320 @@
+%% The macros and pictures shared by paper-submission.tex and
+%% ../jfp/paper-submission-jfp.tex. The main file defines \codesize, \codebasewidth
+%% and \outputfont before it reads this file.
+%%
+%% Every file it reads, in src-ascii/ and generated/, is named from this
+%% folder through \shareddir: empty here, ../general/ for the JFP version,
+%% which defines it before it reads this file.
+\providecommand{\shareddir}{}
+%% ---------------------------------------------------------------------
+%% Code
+
+% the listings language Hask, with the names of the quoted modules
+\input{\shareddir src-ascii/language.tex}
+% Operators in colour. The multi-character ones come last, so that they win
+% over their single characters and Ioskeley Mono can set them as ligatures.
+\newcommand{\opc}[1]{{\color{HsOperator}#1}}
+\lstdefinestyle{hask}{
+  language=Hask,
+  basicstyle=\ttfamily\codesize,
+  keywordstyle=[1]{\color{HsKeyword}\bfseries},
+  keywordstyle=[2]{\color{HsType}},
+  keywordstyle=[3]{\color{HsFunction}},
+  stringstyle=\color{HsString},
+  commentstyle=\color{HsComment}\itshape,
+  columns=fixed, basewidth=\codebasewidth,
+  keepspaces=true, showstringspaces=false, upquote=true,
+  frame=leftline, framerule=1.2pt, rulecolor=\color{BlockTeal},
+  xleftmargin=12pt, framexleftmargin=7pt,
+  aboveskip=4pt, belowskip=4pt,
+  nolol=true,  % no entry for a list of listings: its \write lets the page break
+  literate=*
+    {=}{{\opc{=}}}1 {|}{{\opc{|}}}1 {\$}{{\opc{\$}}}1
+    {\\}{{\opc{\textbackslash}}}1 {.}{{\opc{.}}}1 {*}{{\opc{*}}}1
+    {+}{{\opc{+}}}1 {/}{{\opc{/}}}1 {<}{{\opc{<}}}1 {>}{{\opc{>}}}1
+    {->}{{\opc{->}}}2 {<-}{{\opc{<-}}}2 {=>}{{\opc{=>}}}2 {::}{{\opc{::}}}2
+    {==}{{\opc{==}}}2 {/=}{{\opc{/=}}}2 {>>=}{{\opc{>>=}}}3 {>>}{{\opc{>>}}}2
+    {<\$>}{{\opc{<\$>}}}3 {++}{{\opc{++}}}2 {||}{{\opc{||}}}2 {..}{{\opc{..}}}2
+    {&&}{{\opc{\&\&}}}2 {><}{{\opc{$\otimes$}}}2,
+}
+% \code[options]{ranges}{CHSH/Module.hs}[label]: lines of the package,
+% without their comments (asciify.py removes them and checks that every
+% quoted line is code). Each listing is numbered, L1, L2, ..., by a tag in
+% the right margin of its first line; the optional label lets the text
+% refer to it. A listing of up to ten lines is kept on one page; a longer
+% one may break across pages. (No \needspace before it: its bonus for
+% breaking there would win over every later break, and with \raggedbottom
+% leave the page half empty.) A listing that follows its lead-in sentence
+% directly is kept with that sentence's last line (below): \code then puts
+% a \nobreak after its label, whose \write would otherwise let the page
+% break at the \vspace after it.
+\makeatletter
+\newcounter{codelisting}
+\renewcommand{\thecodelisting}{L\arabic{codelisting}}
+\newcount\bf@lines
+\def\bf@addrange#1-#2\@nil{\advance\bf@lines by \numexpr #2-#1+1\relax}
+\newcommand{\bf@countlines}[1]{\bf@lines=0
+  \@for\bf@r:=#1\do{\expandafter\bf@addrange\bf@r\@nil}}
+% listings sets this as the number of every line; only the first one shows
+\newif\ifbf@tagged
+\newcommand{\bf@codetag}[1]{\ifbf@tagged\else\global\bf@taggedtrue
+  {\normalfont\sffamily\scriptsize\textcolor{TextGray}{\thecodelisting}}\fi}
+\lstdefinestyle{tagged}{style=hask, numbers=right, numbersep=8pt, numberstyle=\bf@codetag}
+% listings puts \penalty-50 before every displayed listing, a place where a
+% page may break; \bf@lstpen stands for it, so that \code can forbid the
+% break once
+\newcommand{\bf@lstpen}{\penalty-50\relax}
+\patchcmd{\lst@Init}{\penalty-50\relax}{\bf@lstpen}{}%
+  {\PackageError{bell-fp}{\string\lst@Init\space of listings has changed}{}}
+% a listing that follows its lead-in sentence directly (no blank line)
+% stays on the page of that sentence's last line
+\NewDocumentCommand{\code}{O{} m m o}{\ifhmode\par\nobreak\else\par\fi
+  \bf@countlines{#2}\edef\bf@lastpen{\the\lastpenalty}%
+  \refstepcounter{codelisting}\IfValueT{#4}{\label{#4}}\global\bf@taggedfalse
+  \ifnum\bf@lastpen=\@M\nobreak\gdef\bf@lstpen{\nobreak\gdef\bf@lstpen{\penalty-50\relax}}\fi
+  \ifnum\bf@lines>10
+    \lstinputlisting[style=tagged,linerange={#2},#1]{\shareddir src-ascii/#3}\par
+  \else
+    \vspace{2pt}\noindent\begin{minipage}{\linewidth}%
+    \lstinputlisting[style=tagged,linerange={#2},#1]{\shareddir src-ascii/#3}\end{minipage}\par\vspace{2pt}%
+  \fi}
+\makeatother
+\newcommand{\hs}{\lstinline[style=hask,basicstyle=\ttfamily,frame=none]}
+% The rule at the left of a listing is one line. listings draws it a line of
+% code at a time, a strut high, and the pieces would not join: where
+% \lineskiplimit is above zero (amsart, under jfp-epi, sets 1pt) TeX puts
+% \lineskip between two lines, and where they touch, a viewer may still show
+% the joint. A listing set first thing in a box (every listing of up to ten
+% lines sits in a minipage) is set as before, its lines in a box of their
+% own, and then given one rule as high as all of them. A longer listing may
+% break across pages, so it keeps a rule a line; each but the first reaches
+% up into the one above by \bf@ruleoverlap. Nothing moves: every line box
+% keeps its size.
+\makeatletter
+\newbox\bf@ruled \newbox\bf@rule
+\newdimen\bf@ruledp \newdimen\bf@rulereach
+\newif\ifbf@onerule \newif\ifbf@firstline
+\def\bf@ruleoverlap{.25pt}
+% one rule if in a box and in vertical mode, with nothing above that a line
+% would take interline glue from
+\def\bf@setonerule{\bf@onerulefalse
+  \ifvmode\ifinner\ifdim\prevdepth>-\@m\p@\else\bf@oneruletrue\fi\fi\fi}
+% how far above its strut a line's rule reaches: the interline glue between
+% two strut-high lines, and \bf@ruleoverlap more
+\def\bf@setreach{\bf@rulereach\baselineskip
+  \advance\bf@rulereach-\ht\strutbox \advance\bf@rulereach-\dp\strutbox
+  \ifdim\bf@rulereach<\lineskiplimit \bf@rulereach\lineskip \fi
+  \advance\bf@rulereach\bf@ruleoverlap\relax}
+% once \bf@ruled, the box of the lines, is closed: its lines, then the rule
+% in \bf@rule, as high and deep as they are, moved right by #1, taking no room
+\def\bf@putrule#1{\bf@ruledp\dp\bf@ruled \ht\bf@rule\z@ \dp\bf@rule\bf@ruledp
+  \unvbox\bf@ruled \nointerlineskip\kern-\bf@ruledp \moveright#1\box\bf@rule}
+% listings: these hooks run after its own, which made \lst@framebox, the frame
+% of one line, and \lst@framelr, which every line copies
+\lst@AddToHook{Init}{\bf@onerulefalse
+  \ifx\lst@framelshape\@empty\else
+    \bf@setonerule
+    \ifbf@onerule
+      % the frame of a line as wide and high as before, without the rule
+      \let\bf@vrule\lst@framevrule \def\lst@framevrule{\kern\lst@framerulewidth\relax}%
+      \lst@frameMakeBoxV\lst@framebox{\ht\strutbox}{\dp\strutbox}%
+      \let\lst@framevrule\bf@vrule
+      \setbox\bf@ruled\vbox\bgroup
+    \else
+      \bf@setreach \advance\bf@rulereach\ht\strutbox
+      \edef\bf@tempa{\the\bf@rulereach}%
+      \lst@frameMakeBoxV\bf@rule{\bf@tempa}{\dp\strutbox}\ht\bf@rule\ht\strutbox
+      \global\bf@firstlinetrue
+      \def\lst@framelr{\ifbf@firstline \global\bf@firstlinefalse \copy\lst@framebox
+        \else \copy\bf@rule \fi}%
+    \fi
+  \fi}
+\lst@AddToHook{DeInit}{\ifbf@onerule \egroup
+  \edef\bf@tempa{{\the\ht\bf@ruled}{\the\dp\bf@ruled}}%
+  \expandafter\lst@frameMakeBoxV\expandafter\bf@rule\bf@tempa
+  \bf@putrule\@totalleftmargin \fi}
+\makeatother
+
+%% ---------------------------------------------------------------------
+%% Numbers from the runs: \val{KEY}, written by gen/ into values.tex
+
+\makeatletter
+\newcommand{\setval}[2]{\expandafter\def\csname bf@val@#1\endcsname{#2}}
+\newcommand{\val}[1]{\ifcsname bf@val@#1\endcsname\csname bf@val@#1\endcsname
+  \else\PackageError{paper}{No value #1 in generated/values.tex}{}\fi}
+% the rows of a generated table, from \shareddir; the primitive \input
+% leaves nothing behind before \bottomrule
+\newcommand{\tablerows}[1]{\@@input \shareddir #1 }
+\makeatother
+\input{\shareddir generated/values.tex}
+
+\newcommand{\yes}{\ding{51}}
+\newcommand{\no}{\ding{55}}
+
+% the interactive page (the Bell Test Bench): its address, in this one place
+\newcommand{\benchlink}{\url{https://claude.ai/artifact/Kx8WY4gjJ7M83Mb1KsJvNx}}
+\newcommand{\repolink}{\url{https://github.com/dcclogin/Bell-FP}}
+\newcommand{\sig}[1]{\textcolor{AlertRed}{\textbf{#1}}}
+% a row of the table of every run whose own table signals while the
+% separate check passes (written by gen/ at the head of such a row)
+\newcommand{\missedrow}{\rowcolor{BlockRedBody}}
+\newcommand{\CHSH}{\mathrm{CHSH}}
+% [c |- e]: the probability of e given c; [e]: the probability of e
+\newcommand{\pr}[2]{[\,#1 \vdash #2\,]}
+\newcommand{\fr}[1]{[\,#1\,]}
+\newcommand{\tA}[1]{\texttt{A#1}}
+\newcommand{\tB}[1]{\texttt{B#1}}
+\newcommand{\xp}{x{=}{+}}
+\newcommand{\yp}{y{=}{+}}
+\newcommand{\pausehere}{\begin{center}\small\textcolor{TextGray}{\ding{167}\quad\ding{167}}\end{center}}
+\newcommand{\kw}[1]{\textcolor{HsKeyword}{\textbf{#1}}}
+% a type and a function in the colours of the listings, for table cells
+% (\lstinline does not work in a tabular here)
+\newcommand{\vty}[1]{\textcolor{HsType}{\texttt{#1}}}
+\newcommand{\vfn}[1]{\textcolor{HsFunction}{\texttt{#1}}}
+
+% an empirical model of a run, from generated/table-RUN.tex
+\newcommand{\runtable}[1]{{\small\renewcommand{\arraystretch}{1.12}%
+  \begin{tabular}{@{}cc|cccc|ccr@{}}
+  $a$ & $b$ & $(+,+)$ & $(+,-)$ & $(-,+)$ & $(-,-)$ & $\fr{\xp}$ & $\fr{\yp}$ & trials\\ \hline
+  \tablerows{generated/table-#1.tex}
+  \end{tabular}}}
+% an ideal empirical model: the sixteen entries, row by row
+\newcommand{\idealtable}[4]{{\small\renewcommand{\arraystretch}{1.12}%
+  \begin{tabular}{@{}cc|cccc@{}}
+  $a$ & $b$ & $(+,+)$ & $(+,-)$ & $(-,+)$ & $(-,-)$\\ \hline
+  \tA0 & \tB0 & #1\\ \tA0 & \tB1 & #2\\ \tA1 & \tB0 & #3\\ \tA1 & \tB1 & #4
+  \end{tabular}}}
+
+%% ---------------------------------------------------------------------
+%% Pictures
+
+\tikzset{
+  bell/.style={font=\small, >={Stealth[length=2mm]}, line width=0.6pt},
+  fbox/.style={fill=FBoxFill, minimum width=13mm, minimum height=8mm},
+  gbox/.style={fill=GBoxFill, minimum width=13mm, minimum height=8mm},
+  lam/.style={circle, fill=black!14, minimum size=7.5mm, inner sep=0pt},
+  comp/.style={draw=Navy, fill=PortFill, rounded corners=2pt, inner sep=3pt,
+               font=\footnotesize, align=center},
+  recnode/.style={comp, draw=BlockTeal, fill=BlockTealBody},
+  chshnode/.style={comp, draw=BlockBlue, fill=BlockBlue, text=white},
+  nsnode/.style={comp, draw=BlockRed, fill=BlockRed, text=white},
+  membrane/.style={draw=BlockTeal, densely dashed, rounded corners=4pt, line width=0.8pt, inner sep=4pt},
+  sfbox/.style={draw=black!45, fill=FBoxFill, minimum width=6.5mm, minimum height=5.5mm, inner sep=1pt},
+  sgbox/.style={draw=black!45, fill=GBoxFill, minimum width=6.5mm, minimum height=5.5mm, inner sep=1pt},
+  wire/.style={->, draw=black},
+  lbl/.style={font=\scriptsize},
+  note/.style={font=\scriptsize, text=TextGray, align=right},
+  band/.style={draw=Navy, rounded corners=3pt, line width=0.8pt, inner sep=6pt},
+  bandlbl/.style={font=\footnotesize\bfseries, text=Navy},
+  fn/.style={font=\scriptsize\ttfamily, text=Navy},
+  mm/.style={comp, minimum height=8.5mm, text width=25mm, inner sep=2pt, font=\footnotesize},
+}
+
+% Alice's box f and Bob's box g, with their settings and outcomes
+\newcommand{\twoboxes}{%
+  \node[fbox] (f) at (0,0) {$f$};
+  \node[gbox] (g) at (5.4,0) {$g$};
+  \node (a) at (0,1.3) {$a \in \{0,1\}$};
+  \node (b) at (5.4,1.3) {$b \in \{0,1\}$};
+  \node (x) at (0,-1.3) {$x \in \{\pm1\}$};
+  \node (y) at (5.4,-1.3) {$y \in \{\pm1\}$};
+  \draw[->] (a) -- (f); \draw[->] (b) -- (g);
+  \draw[->] (f) -- (x); \draw[->] (g) -- (y);
+  \node[font=\bfseries, anchor=east] at (-1.25,0) {Alice};
+  \node[font=\bfseries, anchor=west] at (6.65,0) {Bob};}
+
+%% The architecture in three layers: the experiment layer (Exp e) with the
+%% scheduler, the sampler and the runner; the trial layer (TrialModel t) with
+%% the boxes; and between them the membrane (RunTrial e t). The settings and
+%% the strategy flow down, and the two answers join and flow back up. A
+%% picture colours parts through the styles ehl, mhl, thl (the layers),
+%% schedhl, samphl (two nodes) and setpath, lampath, respath (the flows); by
+%% default they are plain.
+\tikzset{
+  layer/.style={rounded corners=4pt, line width=0.5pt},
+  elayer/.style={layer, draw=CExp!30, fill=BlockBlueBody},
+  mlayer/.style={layer, draw=CMem!55, densely dashed, fill=BlockTealBody},
+  tlayer/.style={layer, draw=CTrial!30, fill=CTrial!4},
+  layername/.style={font=\footnotesize\bfseries, text=Navy, anchor=west},
+  layertype/.style={font=\footnotesize\ttfamily, anchor=west},
+  lnode/.style={comp, minimum height=8.6mm, text width=21mm},
+  flow/.style={draw=black!65, line width=0.6pt},
+  ehl/.style={}, mhl/.style={}, thl/.style={}, schedhl/.style={}, samphl/.style={},
+  setpath/.style={flow}, lampath/.style={flow}, respath/.style={flow},
+}
+\newcommand{\layers}{%
+  \path[elayer, ehl] (0,-0.55) rectangle (12.4,0.55);
+  \path[mlayer, mhl] (0,-1.42) rectangle (12.4,-0.88);
+  \path[tlayer, thl] (0,-3.42) rectangle (12.4,-1.74);
+  \node[layername] at (0.18,0.18) {experiment layer};
+  \node[layertype, text=CExp] at (0.18,-0.21) {Exp e};
+  \node[layername] at (0.18,-1.15) {membrane\quad{\mdseries\ttfamily\color{CMem}RunTrial e t}};
+  \node[layername] at (0.18,-2.39) {trial layer};
+  \node[layertype, text=CTrial] at (0.18,-2.76) {TrialModel t};
+  \node[lnode, schedhl] (sched) at (5.0,0) {scheduler\\[-1pt] {\scriptsize\ttfamily Scheduler e}};
+  \node[lnode, samphl] (samp) at (8.0,0) {sampler\\[-1pt] {\scriptsize\ttfamily Sampler e}};
+  \node[lnode] (run) at (10.9,0) {runner\\[-1pt] {\scriptsize $i = 0, \ldots, n{-}1$}};
+  \node[sfbox] (f) at (4.4,-2.15) {$f$};
+  \node[sgbox] (g) at (5.6,-2.15) {$g$};
+  \coordinate (J) at (5.0,-1.15);
+  \draw[setpath] (sched.south) -- (J);
+  \draw[setpath, ->] (J) -- node[left, lbl, pos=0.78] {$a_i$} (f.north);
+  \draw[setpath, ->] (J) -- node[right, lbl, pos=0.78] {$b_i$} (g.north);
+  \node[lbl, anchor=west] at (5.07,-0.71) {$(a_i, b_i)$};
+  \draw[lampath, ->] (samp.south) -- (8.0,-1.15);
+  \draw[lampath] (8.0,-1.15) -- (J);
+  \node[lbl, anchor=west] at (8.07,-0.71) {$\lambda_i$};
+  \fill[black!65] (J) circle (1.3pt);
+  \coordinate (K) at (5.0,-3.15);
+  \draw[respath] (f.south) -- node[left, lbl, pos=0.3] {$x_i$} (K);
+  \draw[respath] (g.south) -- node[right, lbl, pos=0.3] {$y_i$} (K);
+  \draw[respath, ->] (K) -| (run.south);
+  \fill[black!65] (K) circle (1.3pt);
+  \node[lbl, anchor=south] at (8.3,-3.15) {$(x_i, y_i)$};}
+
+%% One run, one table: the record of a run as a strip, with the functions
+%% that build each part. Node names: trial, experiment, empirical, chsh, ns.
+\newcommand{\pipeline}{%
+  \node[mm, fill=BlockTealBody, draw=BlockTeal] (trial) at (0,0) {page $i$: $a_i\ b_i\ x_i\ y_i$\\[-1pt] {\scriptsize\ttfamily Record, trial}};
+  \node[mm] (experiment) at (3.35,0) {record: pages $0, \ldots, n{-}1$\\[-1pt] {\scriptsize\ttfamily experiment}};
+  \node[mm, text width=27mm] (empirical) at (6.85,0) {table: $N(a, b, x, y)$\\[-1pt] {\scriptsize\ttfamily empirical, \mbox{numTrials}, freq}};
+  \node[mm, fill=BlockBlueBody, draw=BlockBlue] (chsh) at (10.55,0.55) {CHSH value\\[-1pt] {\scriptsize\ttfamily correlator, chshOf}};
+  \node[mm, fill=BlockRedBody, draw=BlockRed] (ns) at (10.55,-0.55) {no-signaling\\[-1pt] {\scriptsize\ttfamily comparisons, violated}};
+  \draw[wire] (trial) -- (experiment);
+  \draw[wire] (experiment) -- (empirical);
+  \draw[wire] (empirical.east) -- (chsh.west);
+  \draw[wire] (empirical.east) -- (ns.west);}
+
+%% The top of a run, shared by both pictures of Figure 13
+\newcommand{\runtop}{%
+  \node[comp] (step) at (0,0) {step $i = 0, \ldots, n{-}1$};
+  \node[comp] (sched) at (-1.55,-1.2) {scheduler};
+  \node[sfbox] (f) at (0.95,-1.2) {$f$};
+  \node[sgbox] (g) at (1.75,-1.2) {$g$};
+  \node[membrane, fit=(f)(g)] (mem) {};
+  \draw[wire] (step) -- (sched);
+  \draw[wire] (step) -- (mem);
+  \draw[wire] (sched) -- node[below, lbl] {$(a_i, b_i)$} (mem);}
+
+%% A separate check: four experiments at fixed settings, with no scheduler
+\newcommand{\oldcheck}{%
+  \node[comp] (fix) at (5.9,0) {fixed $(a,b)$,\\ step $i = 0, \ldots, n{-}1$};
+  \foreach \k in {3,2,1}
+    \draw[membrane, fill=white] (5.9-0.87+\k*0.1, -1.2-0.415-\k*0.1) rectangle ++(1.74,0.83);
+  \draw[membrane, fill=white] (5.9-0.87, -1.2-0.415) rectangle ++(1.74,0.83);
+  \node[sfbox] (f2) at (5.5,-1.2) {$f$};
+  \node[sgbox] (g2) at (6.3,-1.2) {$g$};
+  \coordinate (stack) at (5.9+0.87+0.3, -1.2-0.415-0.3);
+  \node[lbl, text=AlertRed, anchor=east] at (4.98,-1.2) {$\times 4$};
+  \draw[wire] (fix) -- node[right, lbl] {$(a,b)$} (5.9,-1.2+0.415);
+  \node[comp] (count) at (5.9,-2.45) {count $\xp$, $\yp$};
+  \draw[wire] (5.9,-1.2-0.415-0.3) -- node[right, lbl] {$(x,y)$} (count);
+  \node[comp] (cmp) at (5.9,-3.55) {compare marginals};
+  \draw[wire] (count) -- (cmp);
+  \node[nsnode] (ns) at (5.9,-4.65) {no-signaling};
+  \draw[wire] (cmp) -- (ns);
+  \node[band, fit=(fix)(f2)(g2)(stack)(count)(cmp)(ns)] (checkband) {};
+  \node[bandlbl, anchor=south west] at (checkband.north west) {separate experiments};
+  \node[lbl, text=AlertRed, anchor=north east] at ($(checkband.south east)+(0,-0.05)$) {no scheduler};}
+

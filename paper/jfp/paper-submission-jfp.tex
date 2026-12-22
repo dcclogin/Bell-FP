@@ -1,0 +1,97 @@
+%% The Bell Experiment, Monadically: the version for the Journal of
+%% Functional Programming, in its class jfp-epi (v1.2, from
+%% https://jfp.episciences.org/for-authors; jfp-epi.cls is in this folder).
+%%
+%% Two PDFs come from this file (make jfp, from paper/), next to it:
+%%   paper-submission-jfp.pdf         no line numbers: the version to
+%%                                    deposit on arXiv, HAL or Zenodo, as
+%%                                    JFP asks
+%%   paper-submission-jfp-review.pdf  line numbers: the version for the
+%%                                    reviewers, uploaded to JFP in the
+%%                                    "Cover Letter" field
+%% The second is built from paper-submission-jfp-review.tex, which sets
+%% \jfpclassoptions to review and reads this file. The first needs
+%% review=false: the class's guide says that omitting review drops the line
+%% numbers, but in v1.2 the default authordraft=true turns review mode on
+%% again. Both keep the footer "DRAFT PAPER UNDER REVIEW" of draft mode.
+%%
+%% The abstract, the body and the appendix are those of
+%% ../general/paper-submission.tex (abstract.tex, body.tex, appendix.tex), and
+%% so are the preambles, the bibliography, the quoted sources (src-ascii/) and
+%% the data (generated/): this file reads them from ../general/, through
+%% \shareddir. jfpify.py writes body-jfp.tex and appendix-jfp.tex, here, from
+%% the body and the appendix, with the headings in sentence case.
+%%
+%% Article type: research, the class default, for a regular or tutorial
+%% paper. For JFP's Education section, add education to the class options.
+\providecommand\jfpclassoptions{review=false}
+\expandafter\documentclass\expandafter[\jfpclassoptions]{jfp-epi}
+
+% author-year citations, as in paper-submission.tex
+\citestyle{acmauthoryear}
+
+% the folder of the shared sources (preamble-macros.tex names its files
+% through it too)
+\newcommand{\shareddir}{../general/}
+
+% the shared preamble, as for the JFP version (see preamble-packages.tex)
+\newcommand{\jfpversion}{}
+\input{\shareddir preamble-packages}
+
+% the code: its size and column width, and the font of the code written out
+% in the table at the end of the appendix. The class sets the text in Times
+% (newtx), and the code in Latin Modern Mono, whose characters are 0.525 em
+% wide; at 8 pt a line of the code has room for 83 of them.
+\newcommand{\codesize}{\fontsize{8}{9.6}\selectfont}
+\newcommand{\codebasewidth}{0.525em}
+\newcommand{\outputfont}{\ttfamily}
+
+\input{\shareddir preamble-macros}
+
+% pictures and tables that are wider than the line are shrunk to it (jfpify.py)
+\usepackage{adjustbox}
+% more room to stretch the lines of the narrower page
+\setlength{\emergencystretch}{3em}
+% and inline code that may break at its spaces
+\renewcommand{\hs}{\lstinline[style=hask,basicstyle=\ttfamily,frame=none,breaklines=true,breakatwhitespace=true]}
+
+%% The ORCIDs of the authors; JFP asks for one for every author. An ORCID
+%% is not printed while it is empty. (\def, not \newcommand: a \long macro
+%% is never \ifx-equal to \empty.) The email of each author is printed
+%% under the name; JFP asks for the corresponding author's.
+\def\orcidDing{0009-0002-1000-3494}
+\def\orcidSabry{0000-0002-1025-7331}
+
+\begin{document}
+
+\title{The Bell experiment, monadically}
+
+\author{Chenchao Ding}
+\ifx\orcidDing\empty\else\orcid{\orcidDing}\fi
+\affiliation{%
+  \institution{Indiana University}
+  \country{USA}
+  \authoremail{cd17@iu.edu}
+}
+\author{Amr Sabry}
+\ifx\orcidSabry\empty\else\orcid{\orcidSabry}\fi
+\affiliation{%
+  \institution{Indiana University}
+  \country{USA}
+  \authoremail{sabry@iu.edu}
+}
+
+\begin{abstract}
+\input{\shareddir abstract}\end{abstract}
+
+\maketitle
+
+\input{body-jfp}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{\shareddir references}
+
+\appendix
+\input{appendix-jfp}
+
+\end{document}

@@ -1,0 +1,92 @@
+%% The Bell Experiment, Monadically
+%%
+%% Build, from paper/:   make        (writes general/paper-submission.pdf, next to
+%% this file)
+%%
+%% Shared with ../jfp/paper-submission-jfp.tex: the packages and colours
+%% (preamble-packages.tex), the macros and pictures (preamble-macros.tex),
+%% the abstract (abstract.tex), the body (body.tex) and the appendix
+%% (appendix.tex).
+%%
+%% Every listing is quoted by line number from the package (../../src/CHSH)
+%% or from the paper's examples (gen/Examples.hs), through the copies that
+%% asciify.py writes into src-ascii/: ASCII, and without comments. Every
+%% number and table comes from generated/, which the program in gen/
+%% writes by running the package; it stops if a claim the text makes does
+%% not hold.
+%%
+%% Layout: Libertinus, US Letter, margins of 1.2in. Code: Ioskeley Mono
+%% with its ligatures, scaled to the x-height of the text.
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.2in]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{LibertinusSerif}[Extension=.otf, UprightFont=*-Regular,
+  BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setsansfont{LibertinusSans}[Extension=.otf, UprightFont=*-Regular,
+  BoldFont=*-Bold, ItalicFont=*-Italic]
+% Ioskeley Mono, with its contextual and discretionary ligatures, scaled
+% so that its x-height matches Libertinus Serif
+\setmonofont{Ioskeley Mono}[Scale=MatchLowercase, Contextuals=Alternate, Ligatures=Rare,
+  BoldFont={Ioskeley Mono Medium}, ItalicFont={Ioskeley Mono Medium Italic},
+  BoldItalicFont={Ioskeley Mono Medium Italic}]
+\setmathfont{LibertinusMath-Regular.otf}
+
+\usepackage[round]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[titles]{tocloft}
+\input{preamble-packages}
+\setlength{\cftbeforesecskip}{1.5pt}
+\setlist{itemsep=2pt, topsep=4pt}
+
+\usepackage[colorlinks, linkcolor=Navy, citecolor=Navy, urlcolor=Navy]{hyperref}
+\hypersetup{pdfauthor={Chenchao Ding, Amr Sabry}}
+
+% the code: its size and column width, and the font of the code written out
+% in the table at the end of the appendix, Ioskeley Mono without its ligatures
+\newcommand{\codesize}{\fontsize{9.5}{11.4}\selectfont}
+\newcommand{\codebasewidth}{0.6em}
+\newfontfamily\outputfont{Ioskeley Mono}[Scale=MatchLowercase,
+  Contextuals=NoAlternate, Ligatures={NoCommon,NoRare}]
+
+\input{preamble-macros}
+
+%% ---------------------------------------------------------------------
+
+\title{\vspace{-2.6em}\textbf{The Bell Experiment, Monadically}}
+\author{Chenchao Ding\\[0.2em]
+  \small Indiana University\\[0.1em]
+  \small\href{mailto:cd17@iu.edu}{\texttt{cd17@iu.edu}}
+  \and
+  Amr Sabry\\[0.2em]
+  \small Indiana University\\[0.1em]
+  \small\href{mailto:sabry@iu.edu}{\texttt{sabry@iu.edu}}}
+\date{\small Draft, December 2026}
+
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+\maketitle
+
+
+\begin{abstract}
+\input{abstract}\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{body}
+
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%% =====================================================================
+\clearpage
+\appendix
+\input{appendix}
+
+\end{document}
